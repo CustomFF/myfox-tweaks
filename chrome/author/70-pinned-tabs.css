@@ -5,7 +5,7 @@
    for every document: the root's theme attribute keeps it to the browser
    window). Instead a row that wraps, the tabs as wide as they make
    themselves. */
-:root[theme-effective-id^="myfox-"] #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] #pinned-tabs-container::part(items-wrapper) {
+:root[theme-effective-id^="myfox-"] #browser #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container::part(items-wrapper) {
     display: flex !important;
     /* Across, though the box is vertical. */
     flex-direction: row !important;
@@ -21,7 +21,7 @@
 }
 /* With the column on the right, the row runs from the right, the selected
    tab at its left end, by the page. */
-:root[theme-effective-id^="myfox-"]:has(#sidebar-container[sidebar-positionend]) #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] #pinned-tabs-container::part(items-wrapper) {
+:root[theme-effective-id^="myfox-"]:is(#main-window[myfox-tabs-end]) #browser #tabbrowser-tabs[orient="vertical"][expanded] #pinned-tabs-container::part(items-wrapper) {
     flex-direction: row-reverse !important;
 }
 /* Its rows as tall as the tabs in them, not stretched to the box: Firefox

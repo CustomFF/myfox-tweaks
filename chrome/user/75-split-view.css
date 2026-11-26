@@ -222,7 +222,7 @@
 }
 
 /* With the tab column on the right, the selected pair joins the page on its left. */
-:root[theme-effective-id^="myfox-"]:has(#sidebar-container[sidebar-positionend]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper[hasactivetab] > .tabbrowser-tab {
+:root[theme-effective-id^="myfox-"]:is(#main-window[myfox-tabs-end]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper[hasactivetab] > .tabbrowser-tab {
     &:first-child > .tab-stack > .tab-background {
         clip-path: inset(-16px -12px 0 -2px) !important;
     }
@@ -253,8 +253,8 @@
     &::after {
         inset-inline-end: -1px !important;
     }
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *)::before,
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *)::after {
+    &:is(:root#main-window[myfox-tabs-end] *)::before,
+    &:is(:root#main-window[myfox-tabs-end] *)::after {
         inset-inline-end: auto !important;
         inset-inline-start: -1px !important;
     }
@@ -301,7 +301,7 @@
         --myfox-split-half-line: color-mix(in srgb, var(--identity-tab-color) var(--myfox-container-inactive), transparent);
     }
 }
-:root#main-window[theme-effective-id^="myfox-"]:has(#sidebar-container[sidebar-positionend]) #vertical-tabs #tabbrowser-tabs tab-split-view-wrapper > .tabbrowser-tab {
+:root#main-window[theme-effective-id^="myfox-"]:is(#main-window[myfox-tabs-end]) #vertical-tabs #tabbrowser-tabs tab-split-view-wrapper > .tabbrowser-tab {
     --myfox-split-half-direction: to left;
 }
 :root#main-window[theme-effective-id^="myfox-"] :is(#navigator-toolbox, #vertical-tabs) #tabbrowser-tabs tab-split-view-wrapper[hasactivetab] > .tabbrowser-tab {
@@ -420,10 +420,10 @@
     &:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tabbrowser-tab {
         --myfox-split-half-fade: linear-gradient(to bottom left, transparent, var(--myfox-split-fade-color) 75%);
     }
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *) > .tabbrowser-tab {
+    &:is(:root#main-window[myfox-tabs-end] *) > .tabbrowser-tab {
         --myfox-split-half-fade: linear-gradient(to top right, transparent, var(--myfox-split-fade-color) 75%);
     }
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *):is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tabbrowser-tab {
+    &:is(:root#main-window[myfox-tabs-end] *):is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tabbrowser-tab {
         --myfox-split-half-fade: linear-gradient(to bottom right, transparent, var(--myfox-split-fade-color) 75%);
     }
     & > .tabbrowser-tab > .tab-stack > .tab-background::before,
@@ -431,11 +431,11 @@
         background: var(--myfox-split-fade-color) !important;
     }
 }
-:root#main-window[theme-effective-id^="myfox-"]:has(#sidebar-container[sidebar-positionend]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper > .tabbrowser-tab .tab-content {
+:root#main-window[theme-effective-id^="myfox-"]:is(#main-window[myfox-tabs-end]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper > .tabbrowser-tab .tab-content {
     margin-inline-start: 0 !important;
     margin-inline-end: var(--myfox-split-vinset) !important;
 }
-:root#main-window[theme-effective-id^="myfox-"] #sidebar-container:not([sidebar-launcher-expanded]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-split-view-wrapper {
+:root#main-window[theme-effective-id^="myfox-"] #browser #vertical-tabs #tabbrowser-tabs[orient="vertical"]:not([expanded]) tab-split-view-wrapper {
     /* With the sidebar collapsed to icons Firefox sizes the pair and its
        halves' content to its strip of icons, narrower than our column: the
        whole column, as the other tabs. */
@@ -470,7 +470,7 @@
     }
 
     /* With the sidebar on the right, all that on the other side. */
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *) {
+    &:is(:root#main-window[myfox-tabs-end] *) {
         & > .tabbrowser-tab .tab-content {
             margin-inline: 1px var(--myfox-split-vinset) !important;
             box-shadow: var(--myfox-split-vinset-shadow-end) !important;

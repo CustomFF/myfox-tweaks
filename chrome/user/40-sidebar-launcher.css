@@ -47,9 +47,9 @@ sidebar-main[myfox-plain-launcher] {
 
 /* The row of buttons starts with the toolbars' first buttons: with
    vertical tabs the launcher is at the window's edge, so the row is 5px in
-   (without, the sidebar card it heads is in already). Read by the row's
-   padding in myfox/50-layout.js. */
-:root:has(#tabbrowser-tabs[orient="vertical"]) sidebar-main[custom-launcher="true"] {
+   (without, or with the tabs apart from the sidebar, the sidebar card it
+   heads is in already). Read by the row's padding in myfox/50-layout.js. */
+#browser > #sidebar-container > sidebar-main[custom-launcher="true"] {
     --myfox-launcher-row-start: 5px;
 }
 

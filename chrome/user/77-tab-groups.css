@@ -311,8 +311,8 @@
 /* The count's badge: on the bar's far end with the sidebar expanded, in
    place of the + or − (but under the pointer) with it collapsed. */
 :root[theme-effective-id^="myfox-"] #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-group[collapsed] {
-    &:is(#sidebar-container[sidebar-launcher-expanded] *) .tab-group-label-hover-highlight::after,
-    &:is(#sidebar-container:not([sidebar-launcher-expanded]) *) .tab-group-label:not(:hover)::before {
+    &:is(#tabbrowser-tabs[expanded] *) .tab-group-label-hover-highlight::after,
+    &:is(#tabbrowser-tabs:not([expanded], [orient="horizontal"]) *) .tab-group-label:not(:hover)::before {
         content: counter(myfox-group-count) !important;
         box-sizing: border-box !important;
         width: auto !important;
@@ -328,8 +328,8 @@
         background: var(--tab-group-text-color) !important;
         pointer-events: none !important;
     }
-    &[hasactivetab]:is(#sidebar-container[sidebar-launcher-expanded] *) .tab-group-label-hover-highlight::after,
-    &[hasactivetab]:is(#sidebar-container:not([sidebar-launcher-expanded]) *) .tab-group-label:not(:hover)::before {
+    &[hasactivetab]:is(#tabbrowser-tabs[expanded] *) .tab-group-label-hover-highlight::after,
+    &[hasactivetab]:is(#tabbrowser-tabs:not([expanded], [orient="horizontal"]) *) .tab-group-label:not(:hover)::before {
         content: "+" counter(myfox-group-count) !important;
     }
 }
@@ -339,7 +339,7 @@
    its start, the name after it, a collapsed group's count at its end. The
    trunk runs down from under the + or −, a branch out to each tab, the last
    one rounding off; the tabs hang just beyond it. */
-:root[theme-effective-id^="myfox-"] #sidebar-container[sidebar-launcher-expanded] #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-group {
+:root[theme-effective-id^="myfox-"] #browser #vertical-tabs #tabbrowser-tabs[orient="vertical"][expanded] tab-group {
     /* The tree's lines: thinner than the shelf in the tab strip; the trunk
        a little thinner than the branches. */
     --myfox-group-line: calc(var(--myfox-group-shelf) * 5 / 6);
@@ -491,7 +491,7 @@
        column's outer side there: the + or − and the trunk at the right,
        the tabs moved in from it, the shapes turned over; the name next to
        the + or −, the count at the left. */
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *) {
+    &:is(:root#main-window[myfox-tabs-end] *) {
         & .tab-group-label {
             padding-inline: var(--tab-padding-inline) calc(var(--myfox-group-sign-start) + var(--myfox-group-sign) + var(--tab-padding-inline) / 2) !important;
             text-align: end !important;
@@ -532,7 +532,7 @@
    a dark theme its deep shade: Firefox's own is pale there, and the light
    icons are lost on it; hovered, the hover shade, solid); the selected one
    on its own card; the group's line along the outer side of every tab. */
-:root[theme-effective-id^="myfox-"] #sidebar-container:not([sidebar-launcher-expanded]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] tab-group {
+:root[theme-effective-id^="myfox-"] #browser #vertical-tabs #tabbrowser-tabs[orient="vertical"]:not([expanded]) tab-group {
     --myfox-group-fill: var(--tab-group-color);
     --myfox-group-fill-hover: var(--tab-group-background-color-hover);
     /* The line, thinner than the shelf in the tab strip. */
@@ -658,7 +658,7 @@
     }
 
     /* With the sidebar on the right, all that on the other side. */
-    &:is(:root:has(#sidebar-container[sidebar-positionend]) *) {
+    &:is(:root#main-window[myfox-tabs-end] *) {
         & > .tabbrowser-tab:not([selected], [multiselected])::after {
             inset-inline: auto 0 !important;
         }

@@ -176,6 +176,8 @@
     "aboutpage.appearance.dark": "Dark",
     "aboutpage.containerGradient.label": "Container tabs in vertical tabs as a gradient",
     "aboutpage.containerGradient.desc": "The container's color fills the tab from its edge and fades out. Off, a line along the side, like the one along the top of a horizontal tab",
+    "aboutpage.tabsApart.label": "Vertical tabs apart from the sidebar (experimental)",
+    "aboutpage.tabsApart.desc": "The tabs stay on one side of the window, the sidebar with its buttons opens on the other, where Firefox's “Move sidebar to the right/left” puts it. Experimental: it rearranges Firefox's own layout and may break with a Firefox update",
     "aboutpage.command.label": "Shell integration",
     "aboutpage.command.desc": "The {0} command in a terminal and in scripts opens the Firefox MyFox installed",
     "aboutpage.command.desc.win": "The {0} command in a terminal, in scripts and in the Run box (Win+R) opens the Firefox MyFox installed",

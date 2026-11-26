@@ -16,7 +16,11 @@
         background-color: var(--myfox-window-tint-join, var(--toolbar-background-color)) !important;
         color: var(--toolbar-text-color) !important;
     }
-    &:has(#tabbrowser-tabs[orient="vertical"]) #sidebar-container {
+    /* The tab column: Firefox's launcher that holds the tabs, or the
+       column of their own they have apart from the sidebar
+       (../../autoconfig/myfox/51-tabs-apart.js). */
+    &:not([myfox-tabs-apart]):has(#tabbrowser-tabs[orient="vertical"]) #sidebar-container,
+    &[myfox-tabs-apart] #myfox-tabs-column {
         background-color: var(--myfox-strip-color) !important;
     }
 
@@ -25,7 +29,7 @@
     #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
         clip-path: inset(-16px -2px -16px -12px);
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
         clip-path: inset(-16px -12px -16px -2px);
     }
 
@@ -93,10 +97,10 @@
     #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget], :hover) > .tab-stack > .tab-background {
         background-image: var(--myfox-container-layer, none), linear-gradient(to bottom left, transparent, var(--myfox-tab-fade-color) 75%) !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :hover, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :hover, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background {
         background-image: var(--myfox-container-layer, none), linear-gradient(to top right, transparent, var(--myfox-tab-fade-color) 75%) !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget], :hover) > .tab-stack > .tab-background {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget], :hover) > .tab-stack > .tab-background {
         background-image: var(--myfox-container-layer, none), linear-gradient(to bottom right, transparent, var(--myfox-tab-fade-color) 75%) !important;
     }
     #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget]):hover {
@@ -109,12 +113,14 @@
     /* The tab column lines up with the page card (same top and bottom margins,
        ../user/60-cards.css) and rounds its page-side corners like it; its outer
        side stays flush with the window edge. */
-    &:has(#tabbrowser-tabs[orient="vertical"]) #sidebar-container {
+    &:not([myfox-tabs-apart]):has(#tabbrowser-tabs[orient="vertical"]) #sidebar-container,
+    &[myfox-tabs-apart] #myfox-tabs-column {
         margin-block: 4px 5px !important;
         border-start-end-radius: var(--myfox-card-radius) !important;
         border-end-end-radius: var(--myfox-card-radius) !important;
     }
-    &:has(#tabbrowser-tabs[orient="vertical"]):has(#sidebar-container[sidebar-positionend]) #sidebar-container {
+    &:not([myfox-tabs-apart]):has(#tabbrowser-tabs[orient="vertical"]):is(#main-window[myfox-tabs-end]) #sidebar-container,
+    &[myfox-tabs-apart]:is(#main-window[myfox-tabs-end]) #myfox-tabs-column {
         border-radius: 0 !important;
         border-start-start-radius: var(--myfox-card-radius) !important;
         border-end-start-radius: var(--myfox-card-radius) !important;
@@ -151,19 +157,19 @@
         bottom: calc(0px - var(--myfox-vtab-ear)) !important;
         mask: var(--myfox-vear-bottom) !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::before,
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::after,
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background::before,
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget]) > .tab-stack > .tab-background::after {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::before,
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::after,
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background::before,
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget]) > .tab-stack > .tab-background::after {
         inset-inline-end: auto !important;
         inset-inline-start: -1px !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::before,
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background::before {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::before,
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background::before {
         mask: var(--myfox-vear-top-start) !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::after,
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget]) > .tab-stack > .tab-background::after {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected])::after,
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget]) > .tab-stack > .tab-background::after {
         mask: var(--myfox-vear-bottom-start) !important;
     }
 
@@ -174,15 +180,15 @@
         inset-inline-end: 0 !important;
         background: var(--myfox-tab-ear-color) !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background::before,
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget]) > .tab-stack > .tab-background::after {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *) > .tab-stack > .tab-background::before,
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ *, :is(.tabbrowser-tab[selected], :has(.tabbrowser-tab[selected])) ~ * *):not([multiselected], [dragtarget]) > .tab-stack > .tab-background::after {
         inset-inline-start: 0 !important;
     }
 
     /* Hovered (with the sidebar expanded; not a pinned tab in its row), both
        ears, in the tab's color, reaching the column's edge as a selected
        tab's do. */
-    #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], [pinned]):hover > .tab-stack > .tab-background {
+    #browser #tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], [pinned]):hover > .tab-stack > .tab-background {
         &::before,
         &::after {
             content: "" !important;
@@ -204,7 +210,7 @@
             mask: var(--myfox-vear-bottom) !important;
         }
     }
-    &:has(#sidebar-container[sidebar-positionend]) #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], [pinned]):hover > .tab-stack > .tab-background {
+    &:is(#main-window[myfox-tabs-end]) #browser #tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab:not([selected], [multiselected], [dragtarget], [pinned]):hover > .tab-stack > .tab-background {
         &::before,
         &::after {
             inset-inline-end: auto !important;
@@ -243,13 +249,13 @@
        the close button over the icon's other corner. Expanded, it stays at
        the row's end, as on the left: at its start, before the icon, it
        pushed the icon aside as it showed up under the pointer. */
-    &:has(#sidebar-container[sidebar-positionend]) #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tab-close-button {
+    &:is(#main-window[myfox-tabs-end]) #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-close-button {
         inset-inline: auto 2px !important;
     }
     /* With the sidebar collapsed, Firefox puts the button a little above the
        tab, where the card above lies over it (the cards stack, a hovered one
        isn't lifted): within the tab. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tab-close-button {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-close-button {
         top: 0 !important;
     }
 
@@ -265,7 +271,7 @@
        icon centers in the collapsed strip, which leaves the expanded list looking
        indented; half that is enough. A tab group's label row too
        (77-tab-groups.css), which lines up with the tabs. */
-    #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] :is(.tabbrowser-tab, tab-group) {
+    #browser #tabbrowser-tabs[orient="vertical"][expanded] :is(.tabbrowser-tab, tab-group) {
         --tab-padding-inline: 8px;
     }
 
@@ -280,7 +286,7 @@
        lower if its splitter is dragged), but not at least a tile's. While a
        tab is dragged ([movingtab]) the selected one stands in its real
        place, so where it drops is where it shows. */
-    #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] {
+    #browser #tabbrowser-tabs[orient="vertical"][expanded] {
         & #pinned-tabs-container {
             min-height: 0 !important;
         }
@@ -310,18 +316,18 @@
         /* With the column on the right, its page side is the left: the row
            runs from the right (../author/70-pinned-tabs.css), the corners
            round on the right. */
-        &:is(:root:has(#sidebar-container[sidebar-positionend]) *) #pinned-tabs-container > .tabbrowser-tab[pinned] > .tab-stack > .tab-background {
+        &:is(:root#main-window[myfox-tabs-end] *) #pinned-tabs-container > .tabbrowser-tab[pinned] > .tab-stack > .tab-background {
             border-start-start-radius: 0 !important;
             border-end-start-radius: 0 !important;
             border-start-end-radius: calc(var(--user-tab-rounding) / 2) !important;
             border-end-end-radius: calc(var(--user-tab-rounding) / 2) !important;
         }
-        &:is(:root:has(#sidebar-container[sidebar-positionend]) *) #pinned-tabs-container > .tabbrowser-tab[pinned]:first-of-type > .tab-stack > .tab-background,
-        &:is(:root:has(#sidebar-container[sidebar-positionend]) *):not([movingtab]) #pinned-tabs-container > .tabbrowser-tab[pinned][selected]:first-of-type + .tabbrowser-tab[pinned] > .tab-stack > .tab-background {
+        &:is(:root#main-window[myfox-tabs-end] *) #pinned-tabs-container > .tabbrowser-tab[pinned]:first-of-type > .tab-stack > .tab-background,
+        &:is(:root#main-window[myfox-tabs-end] *):not([movingtab]) #pinned-tabs-container > .tabbrowser-tab[pinned][selected]:first-of-type + .tabbrowser-tab[pinned] > .tab-stack > .tab-background {
             border-start-end-radius: 0 !important;
             border-end-end-radius: 0 !important;
         }
-        &:is(:root:has(#sidebar-container[sidebar-positionend]) *):not([movingtab]) #pinned-tabs-container > .tabbrowser-tab[pinned][selected]:first-of-type:not(:only-of-type) > .tab-stack > .tab-background {
+        &:is(:root#main-window[myfox-tabs-end] *):not([movingtab]) #pinned-tabs-container > .tabbrowser-tab[pinned][selected]:first-of-type:not(:only-of-type) > .tab-stack > .tab-background {
             border-start-end-radius: calc(var(--user-tab-rounding) / 2) !important;
             border-end-end-radius: calc(var(--user-tab-rounding) / 2) !important;
         }
@@ -343,7 +349,7 @@
         & #pinned-tabs-container > .tabbrowser-tab[pinned]:not([selected], [multiselected], [dragtarget], :hover) > .tab-stack > .tab-background {
             background-image: linear-gradient(to left, transparent, var(--myfox-tab-fade-color)) !important;
         }
-        &:is(:root:has(#sidebar-container[sidebar-positionend]) *) #pinned-tabs-container > .tabbrowser-tab[pinned]:not([selected], [multiselected], [dragtarget], :hover) > .tab-stack > .tab-background {
+        &:is(:root#main-window[myfox-tabs-end] *) #pinned-tabs-container > .tabbrowser-tab[pinned]:not([selected], [multiselected], [dragtarget], :hover) > .tab-stack > .tab-background {
             background-image: linear-gradient(to right, transparent, var(--myfox-tab-fade-color)) !important;
         }
         & #pinned-tabs-container:not(:has(> .tabbrowser-tab[selected])) > .tabbrowser-tab[pinned]:last-of-type,
@@ -370,28 +376,28 @@
        28px cards (4px margins in a 36px tab) it pushes the icon toward the right
        edge, where the page card clips it. Center the icon in its card. The close
        button already overlays the tab, it needs no room of its own. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) {
         /* The strip is 36px wide in a 28px container, so the right card edge and
            the icon's centering both fall outside what is visible. */
         width: 100% !important;
         min-width: 0 !important;
     }
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab {
         --tab-inline-padding: 6px;
     }
     /* The tab's content box is wider than the 16px icon (room for the hidden
        label); centering it, not just its padding, puts the icon in the middle
        of the tab regardless of that leftover width. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tab-content {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-content {
         justify-content: center !important;
     }
     /* Same reasoning for the "new tab" button: centered in itself, but not in
        its row, which is wider than the button. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-arrowscrollbox-periphery {
+    #tabbrowser-tabs:not([expanded], [orient="horizontal"]) #tabbrowser-arrowscrollbox-periphery {
         justify-content: center !important;
     }
     /* Card edges in line with the "new tab" button below (1px in from each side). */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tab-background {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-background {
         margin-inline: 1px !important;
         width: auto !important;
         justify-self: stretch !important;
@@ -427,7 +433,7 @@
         filter: var(--myfox-vtab-shadow-filter) var(--myfox-vtab-shadow-filter) !important;
         clip-path: inset(-4px 0 -4px -4px) !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #vertical-pinned-tabs-splitter {
+    &:is(#main-window[myfox-tabs-end]) #vertical-pinned-tabs-splitter {
         background:
             linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent)) center / var(--icon-size) 1px no-repeat,
             linear-gradient(var(--tab-background-color-selected), var(--tab-background-color-selected)) 0 var(--myfox-vtab-ear) / 100% var(--myfox-splitter-band) no-repeat,
@@ -444,7 +450,7 @@
     /* With the sidebar collapsed to icons only a selected tab (and the
        splitter between the pinned tabs and the rest) puts out ears: the
        cards in the background none. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected], [multiselected]) > .tab-stack > .tab-background {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab:not([selected], [multiselected]) > .tab-stack > .tab-background {
         &::before,
         &::after {
             display: none !important;
@@ -454,7 +460,7 @@
     /* Pinned tabs there are rows as the other tabs are: Firefox's grid of
        tiles is one column the strip's width (it was wider than the strip, the
        icons pushed off its middle) and rows of a tab's height. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) {
         & #pinned-tabs-container {
             --tab-pinned-min-width: 100% !important;
             --tab-height-with-margin-padding: var(--tab-min-height) !important;
@@ -468,10 +474,10 @@
     /* But the selected tab's card reaches the page, as with the sidebar
        expanded; the 1px left there showed the column's edge as a strip
        down its side. */
-    #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
+    #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
         margin-inline-end: 0 !important;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
+    &:is(#main-window[myfox-tabs-end]) #browser #tabbrowser-tabs[orient="vertical"]:not([expanded]) .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
         margin-inline: 0 1px !important;
     }
 

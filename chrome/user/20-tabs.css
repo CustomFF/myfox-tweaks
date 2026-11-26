@@ -63,7 +63,7 @@
     #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[usercontextid]>.tab-stack>.tab-background {
         --myfox-container-direction: to right;
     }
-    &:has(#sidebar-container[sidebar-positionend]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[usercontextid]>.tab-stack>.tab-background {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[usercontextid]>.tab-stack>.tab-background {
         --myfox-container-direction: to left;
     }
     /* Vertical, the gradient (myfox.tabs.containerGradient, the setting in
@@ -91,7 +91,7 @@
             border-color: var(--myfox-container-line-color) !important;
             outline: none !important;
         }
-        &:has(#sidebar-container[sidebar-positionend]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[usercontextid]>.tab-stack>.tab-background {
+        &:is(#main-window[myfox-tabs-end]) #vertical-tabs #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[usercontextid]>.tab-stack>.tab-background {
             border-inline-start-width: 0 !important;
             border-inline-end-width: var(--myfox-container-vline) !important;
         }
@@ -193,7 +193,7 @@
     }
     /* In the vertical tabs' strip of icons on the right, the corner the
        other way: on the side away from the page, as on the left. */
-    &:has(#sidebar-container[sidebar-positionend]) #sidebar-container:not([sidebar-launcher-expanded]) .tabbrowser-tab[pinned] .myfox-unpin-button {
+    &:is(#main-window[myfox-tabs-end]) #tabbrowser-tabs:not([expanded], [orient="horizontal"]) .tabbrowser-tab[pinned] .myfox-unpin-button {
         inset-inline-start: auto !important;
         inset-inline-end: calc(var(--icon-size) * 0.0625 - var(--myfox-pin-size) / 2) !important;
         transition-property: width, height, inset-inline-end, inset-block-end, background-size, opacity !important;
@@ -202,7 +202,7 @@
     /* Only under the pointer, as a tab's close button: a pinned tab stands
        out from the others well enough there. Not in the vertical tabs'
        strip of icons, where it is what sets a pinned tab apart. */
-    #tabbrowser-tabs:not(#sidebar-container:not([sidebar-launcher-expanded]) *) .tabbrowser-tab[pinned]:not(:hover) .myfox-unpin-button {
+    #tabbrowser-tabs:not(#browser :not([expanded])) .tabbrowser-tab[pinned]:not(:hover) .myfox-unpin-button {
         opacity: 0 !important;
         pointer-events: none !important;
     }

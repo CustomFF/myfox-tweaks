@@ -3,6 +3,15 @@
 (function (MyFox) {
   const { prefs } = MyFox;
 
+  // Vertical tabs apart from the sidebar, in a column of their own on the
+  // window's other side (experimental, off by default; 51-tabs-apart.js).
+  // Not with "expand on hover": there the launcher and the tabs are one.
+  MyFox.TABS_APART_PREF = "myfox.sidebar.tabsApart";
+  MyFox.tabsApart = () =>
+    prefs.getBoolPref(MyFox.TABS_APART_PREF, false) &&
+    prefs.getBoolPref("sidebar.verticalTabs", false) &&
+    prefs.getStringPref("sidebar.visibility", "") !== "expand-on-hover";
+
   function initWindow(win) {
     const doc = win.document;
 
@@ -159,6 +168,10 @@
             if (expandOnHover) {
               customLayout = false;
             }
+            // Vertical tabs apart from the sidebar (51-tabs-apart.js): the
+            // launcher holds only the tool buttons, laid out as without
+            // vertical tabs.
+            if (MyFox.tabsApart()) vertical = false;
 
             let sidebarMain = container.querySelector("sidebar-main");
             // The stock vertical launcher (chrome/user/40-sidebar-launcher.css
@@ -182,6 +195,10 @@
               if (container.parentNode !== browser) {
                 if (observer) observer.disconnect();
                 browser.insertBefore(container, browser.firstChild);
+                // Firefox orders the row's columns (inline `order`s, by
+                // the sidebar's side) only when the side changes: the
+                // launcher came back with the order it had before it left.
+                w.SidebarController?.setPosition?.();
                 if (observer) {
                   observer.observe(browser, { childList: true });
                   observer.observe(box, { childList: true });
@@ -209,6 +226,10 @@
                 if (container.parentNode !== browser) {
                   if (observer) observer.disconnect();
                   browser.insertBefore(container, browser.firstChild);
+                  // Firefox orders the row's columns (inline `order`s, by
+                  // the sidebar's side) only when the side changes: the
+                  // launcher came back with the order it had before it left.
+                  w.SidebarController?.setPosition?.();
                   if (observer) {
                     observer.observe(browser, { childList: true });
                     observer.observe(box, { childList: true });
@@ -239,6 +260,8 @@
         prefs.addObserver("sidebar.verticalTabs", prefObserver, false);
         prefs.addObserver("sidebar.launcherAboveSidebar", prefObserver, false);
         prefs.addObserver("sidebar.expandOnHover", prefObserver, false);
+        prefs.addObserver(MyFox.TABS_APART_PREF, prefObserver, false);
+        prefs.addObserver("sidebar.visibility", prefObserver, false);
         box.addEventListener("sidebar-show", updateLayout);
         w.addEventListener("sidebar-layout-change", updateLayout);
 
@@ -249,6 +272,8 @@
             prefs.removeObserver("sidebar.verticalTabs", prefObserver);
             prefs.removeObserver("sidebar.launcherAboveSidebar", prefObserver);
             prefs.removeObserver("sidebar.expandOnHover", prefObserver);
+            prefs.removeObserver(MyFox.TABS_APART_PREF, prefObserver);
+            prefs.removeObserver("sidebar.visibility", prefObserver);
             w.removeEventListener("sidebar-layout-change", updateLayout);
           } catch(e) {}
         });

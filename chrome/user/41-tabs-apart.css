@@ -1,0 +1,45 @@
+/* Vertical tabs apart from the sidebar (experimental, about:myfox; the
+   column is made by ../../autoconfig/myfox/51-tabs-apart.js): the tab column
+   at the window's edge away from the sidebar, the splitter between it and
+   the page. Firefox orders the window's columns by inline `order`s from 1
+   up; these go before or after all of them.
+   User sheet, imported by ../userChrome.css. */
+
+#myfox-tabs-column {
+    order: -2 !important;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* Its width is the splitter's (inline), within reason. */
+    &[expanded] {
+        min-width: 120px;
+        max-width: 50vw;
+    }
+    /* Collapsed tabs: as wide as Firefox's launcher is with them in it (the
+       tab's icon card and 3.5px each side; the tabs have no width of their
+       own to give the column). */
+    &:not([expanded]) {
+        width: calc(var(--tab-collapsed-background-width, 28px) + 7px) !important;
+    }
+    & > #vertical-tabs {
+        flex: 1;
+        min-height: 0;
+    }
+    /* A tab being dragged (position: absolute) is placed by its offset from
+       the top of the tab strip: the strip is its containing block (as with
+       the row of buttons above the tabs, 40-sidebar-launcher.css). */
+    & #tabbrowser-tabs[orient="vertical"] {
+        position: relative !important;
+    }
+}
+#myfox-tabs-splitter {
+    order: -1 !important;
+}
+:root[myfox-tabs-end] {
+    & #myfox-tabs-column {
+        order: 101 !important;
+    }
+    & #myfox-tabs-splitter {
+        order: 100 !important;
+    }
+}
