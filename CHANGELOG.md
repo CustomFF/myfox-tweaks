@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Vertical tabs on the right: a tab's close button is at the end of the row again, so the icon no longer moves aside when the pointer is over the tab
+
 ## 162.0 – 2026-11-26
 
 - about:myfox, "Updates": the bookmarklets have buttons of their own: one checks ddblm for a new version, the other installs it with no restart, so a new bookmarklet on the bookmarks toolbar gets its icon at once; the ones on the toolbar with no icon are named

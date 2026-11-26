@@ -38,6 +38,11 @@ sidebar-main[myfox-plain-launcher] {
        column is as wide as that: its box clips what sticks out, and with a
        negative end margin it cut off the selected button's fill. */
     margin-inline-start: 5px !important;
+    /* At the right edge ("Move sidebar to the right"), under the last
+       toolbar buttons: 5px in from that edge. */
+    &[sidebar-positionend] {
+        margin-inline: 0 5px !important;
+    }
 }
 
 /* The row of buttons starts with the toolbars' first buttons: with

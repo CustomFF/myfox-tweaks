@@ -239,13 +239,10 @@
         pointer-events: auto !important;
     }
 
-    /* With the tab column on the right, the close button on a tab's other
-       side, mirrored: at the start of the row, before the icon, or, with the
-       sidebar collapsed to icons, over the icon's other corner. */
-    &:has(#sidebar-container[sidebar-positionend]) #sidebar-container[sidebar-launcher-expanded] #tabbrowser-tabs[orient="vertical"] .tab-close-button {
-        order: -1 !important;
-        margin-inline: calc(var(--tab-padding-inline) / -2) 0 !important;
-    }
+    /* With the tab column on the right and the sidebar collapsed to icons,
+       the close button over the icon's other corner. Expanded, it stays at
+       the row's end, as on the left: at its start, before the icon, it
+       pushed the icon aside as it showed up under the pointer. */
     &:has(#sidebar-container[sidebar-positionend]) #sidebar-container:not([sidebar-launcher-expanded]) #tabbrowser-tabs[orient="vertical"] .tab-close-button {
         inset-inline: auto 2px !important;
     }
