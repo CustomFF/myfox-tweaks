@@ -16,7 +16,15 @@ on:
         default: ""
 
 jobs:
+  # Firefox stable and beta through the map of the window's states
+  # (check.yml): no release, not even a dry run, if it fails.
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+
   release:
+    needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: write   # GITHUB_TOKEN defaults to read-only; release creation needs write

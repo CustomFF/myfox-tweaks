@@ -1,7 +1,7 @@
 # Testing these tweaks
 
-No automated tests – static checks plus a manual checklist, run after
-applying the tweaks (by hand per `README.md`, or via
+An automated check of the map of the window's states (below), static
+checks, and a manual checklist, run after applying the tweaks (by hand per `README.md`, or via
 [myfox](https://github.com/CustomFF/myfox)) and restarting Firefox.
 Test on beta first, stable only once beta looks right (Firefox's Nova
 redesign is beta-only and several selectors depend on it).
@@ -42,6 +42,32 @@ scripts/css-report.py --load scan.json --broad 20    # rules hitting 20+ kinds o
 It is a snapshot: a rule for a state (hover, split view, tab groups,
 vertical tabs) counts only if that state is on during the scan, and pages in
 a content process (about:logins, about:newtab) aren't reached.
+
+## The map: an automated check, run before every release
+
+`tests/map.py` lists the states of the window the tweaks change (tabs
+horizontal or vertical, on either side, expanded or collapsed, apart from
+the sidebar; the launcher's row above the sidebar; a tab under the pointer)
+and what has to be true in each: where things are and in what order, what
+is inside what, what is shown. `tests/run.py` puts a new profile with this
+checkout's tweaks and MyFox's themes through them, headless, and with
+`scripts/css-report.js` notes which of our rules applied in some scenario:
+a rule `tests/covered.json` has for the channel that no longer applies
+fails the run, as a failed check does.
+
+```bash
+tests/run.py --firefox <a copy of Firefox> --themes <dir with myfox-dark.xpi, myfox-light.xpi>
+tests/run.py --port 6100        # a test Firefox already running (never a profile in use)
+tests/run.py --firefox … --themes … --update   # after checking: what applies now into covered.json
+```
+
+`.github/workflows/check.yml` runs it on Firefox stable and beta (by hand,
+from the Actions tab), and the release workflow runs it first: a failed
+check is no release. Fix it, move the tag, push it again.
+
+A new state the tweaks style (a new rule, a new setting) gets a scenario or
+a step in the map; the run lists the rules no scenario reaches. After a
+change that is meant to change what applies, `--update` on both channels.
 
 ## Before a release: a new profile, stable and beta, Linux and Windows
 
