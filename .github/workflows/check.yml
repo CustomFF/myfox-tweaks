@@ -1,0 +1,52 @@
+name: Check the tweaks
+
+# check.sh on Firefox stable and beta: a clone of myfox-tweaks at master (or
+# the release's commit) through the map of the window's states. Called by
+# master's release workflow before a release (a failed check is no
+# release); also on a push to this branch, and by hand
+# (gh workflow run check.yml --ref tests). The reports are the run's
+# artifacts.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "The myfox-tweaks commit to check"
+        type: string
+        default: master
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "The myfox-tweaks commit to check"
+        type: string
+        default: master
+  push:
+    branches: [tests]
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, beta]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The tests, whichever workflow called this one.
+      - uses: actions/checkout@v7
+        with:
+          ref: tests
+
+      - name: The map
+        run: |
+          ./check.sh --repo "https://github.com/${{ github.repository }}.git" \
+            --ref "${{ inputs.ref || 'master' }}" --channel ${{ matrix.channel }} \
+            --work "$RUNNER_TEMP/check" -- --out out
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: check-${{ matrix.channel }}
+          path: out
