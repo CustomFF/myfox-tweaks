@@ -2,11 +2,14 @@
 """CHANGELOG.md -> changelog.json (the release asset MyFox reads).
 
 Usage:
-    changelog_to_json.py [-o FILE]   validate CHANGELOG.md, write changelog.json
+    changelog_to_json.py [-o FILE] [--no-restart]
+                                     validate CHANGELOG.md, write changelog.json
                                      (stdout by default)
     changelog_to_json.py --check TAG     fail unless CHANGELOG.md has a
                                          non-empty section for TAG
     changelog_to_json.py --notes TAG     print TAG's section (release notes)
+    changelog_to_json.py --newest        print the newest version and the one
+                                         before it (if any)
     changelog_to_json.py --next          print the next version number:
                                          <beta major>.<next patch>
     changelog_to_json.py --beta-major    print the current Firefox beta major
@@ -17,8 +20,9 @@ file (for testing).
 CHANGELOG.md: sections '## <major>.<patch> – <YYYY-MM-DD>', newest first,
 each holding only '- ' items; an optional '## Unreleased' goes on top and is
 left out of the JSON. changelog.json is {"versions": [{"version", "date",
-"changes": [...]}]}, newest first. MyFox reads it, so change the format
-only together with MyFox.
+"changes": [...]}]}, newest first; with --no-restart the newest has
+"restart": false too (it takes effect without a restart of Firefox; no field:
+a restart). MyFox reads it, so change the format only together with MyFox.
 """
 import argparse
 import datetime
@@ -134,8 +138,10 @@ def main():
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--check", metavar="TAG")
     mode.add_argument("--notes", metavar="TAG")
+    mode.add_argument("--newest", action="store_true")
     mode.add_argument("--next", action="store_true")
     mode.add_argument("--beta-major", action="store_true")
+    p.add_argument("--no-restart", action="store_true")
     p.add_argument("-o", "--output", metavar="FILE")
     args = p.parse_args()
 
@@ -149,12 +155,16 @@ def main():
         elif args.notes:
             for change in find(versions, args.notes)["changes"]:
                 print(f"- {change}")
+        elif args.newest:
+            print(*[v["version"] for v in versions[:2]])
         elif args.next:
             major = beta_major()
             patches = [version_key(v["version"])[1] for v in versions
                        if version_key(v["version"])[0] == major]
             print(f"{major}.{max(patches) + 1 if patches else 0}")
         else:
+            if args.no_restart and versions:
+                versions[0]["restart"] = False
             text = json.dumps({"versions": versions}, ensure_ascii=False, indent=2) + "\n"
             if args.output:
                 with open(args.output, "w", encoding="utf-8") as f:

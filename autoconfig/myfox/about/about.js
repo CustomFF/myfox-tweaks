@@ -1172,6 +1172,7 @@ async function initUpdates(myfox, tweaksInstalled, tweaksReleased) {
     }
     let done = (res.updated || []).map(u => t("aboutpage.updates.track." + u.track) + " " + u.to).join(", ");
     showStatus(done ? t("aboutpage.updates.installed", done) : t("aboutpage.updates.nothing"));
+    if (reloadUpdated(res)) return;
     if (res.restart && offerRestart()) return;
     check();
   }));
@@ -1304,6 +1305,7 @@ async function initCheckedUpdates(myfox, tweaksInstalled, onTweaksPending) {
       showStatus(res.error || t("aboutpage.command.failed", ""), true);
       return;
     }
+    if (reloadUpdated(res)) return;
     let done = (res.updated || []).map(u => t("aboutpage.updates.track." + u.track) + " " + u.to).join(", ");
     showStatus(done ? t("aboutpage.updates.installed", done) : t("aboutpage.updates.nothing"));
     // What was just installed is on disk, not yet in this page (nor in the
@@ -1320,6 +1322,14 @@ async function initCheckedUpdates(myfox, tweaksInstalled, onTweaksPending) {
   });
   box.hidden = false;
   render(await loadUpdateCheck());
+}
+
+// New tweaks that need no restart (changelog.json's "restart": false) are
+// this page's own files: it opens anew with them.
+function reloadUpdated(res) {
+  if (res.restart !== false || !res.updated?.some(u => u.track === "tweaks")) return false;
+  location.reload();
+  return true;
 }
 
 // What Firefox reads at startup takes a restart, which the page offers.

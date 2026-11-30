@@ -4,6 +4,7 @@
 
 - Vertical tabs apart from the sidebar, an experimental setting in about:myfox (off by default): the tabs stay on one side of the window, the sidebar and its buttons open on the other
 - Vertical tabs on the right: a tab's close button is at the end of the row again, so the icon no longer moves aside when the pointer is over the tab
+- about:myfox reloads itself after an update that changed only this page, with no restart of Firefox (from the next MyFox on)
 
 ## 162.0 – 2026-11-26
 
