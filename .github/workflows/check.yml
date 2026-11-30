@@ -2,18 +2,11 @@ name: Check the tweaks
 
 # check.sh on Firefox stable and beta: a clone of myfox-tweaks at master (or
 # the release's commit) through the map of the window's states. Called by
-# master's release workflow before a release (a failed check is no
-# release); also on a push to this branch, and by hand
-# (gh workflow run check.yml --ref tests). The reports are the run's
-# artifacts.
+# master's check.yml, which starts by hand and before a release (a failed
+# check is no release); also on a push to this branch. The reports are the
+# run's artifacts.
 on:
   workflow_call:
-    inputs:
-      ref:
-        description: "The myfox-tweaks commit to check"
-        type: string
-        default: master
-  workflow_dispatch:
     inputs:
       ref:
         description: "The myfox-tweaks commit to check"

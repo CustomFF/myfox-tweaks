@@ -18,8 +18,8 @@ local `master`, commits not pushed yet included.
 
 The release workflow on `master` (`tweaks.yml`) calls `check.yml` here
 first, for the commit being released: a failed check is no release. Fix it,
-move the tag, push it again. By hand: `gh workflow run check.yml --ref tests`
-(`-f ref=<commit>` for another than master).
+move the tag, push it again. By hand: "Check the tweaks" in the Actions tab
+(master's own `check.yml`, which calls the one here).
 
 ## The files
 
