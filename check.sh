@@ -15,7 +15,8 @@
 #   after --   run.py's own: --only TEXT, --update (into this checkout's
 #              covered.json), --out DIR
 #
-# Needs git, curl, tar, python3, gh (the themes come from a themes-* release);
+# On Windows in Git Bash, with 7z. Needs git, curl, tar, python3, gh (the
+# themes come from a themes-* release);
 # node, if there, checks the privileged JS's syntax first.
 set -euo pipefail
 
@@ -39,11 +40,21 @@ if [[ -z "$REPO" ]]; then
 fi
 # The test profiles too: /tmp may be in memory.
 mkdir -p "$WORK/tmp"
+WINDOWS=""
+PYTHON=python3
+export PYTHONUTF8=1
+if [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]]; then
+  # Git Bash: paths the Windows programs take too.
+  WINDOWS=1
+  PYTHON=python
+  WORK=$(cygpath -m "$WORK")
+  HERE=$(cygpath -m "$HERE")
+fi
 export TMPDIR="$WORK/tmp"
 
 echo "== myfox-tweaks $REF from $REPO"
 rm -rf "$WORK/repo"
-git clone --quiet "$REPO" "$WORK/repo"
+git clone --quiet -c core.autocrlf=false "$REPO" "$WORK/repo"
 git -C "$WORK/repo" checkout --quiet "$REF"
 git -C "$WORK/repo" log -1 --format='   %h %s' | cut -c1-110
 
@@ -66,15 +77,23 @@ fi
 status=0
 for channel in $CHANNELS; do
   ff="$WORK/firefox-$channel"
-  if [[ -z "$(find "$ff/firefox/firefox" -mmin -720 2>/dev/null)" ]]; then
+  if [[ -z "$(find "$ff/firefox/application.ini" -mmin -720 2>/dev/null)" ]]; then
     product=$([[ "$channel" == beta ]] && echo firefox-beta-latest-ssl || echo firefox-latest-ssl)
+    url="https://download.mozilla.org/?product=$product&lang=en-US&os="
     rm -rf "$ff" && mkdir -p "$ff"
-    curl -fsSL --retry 3 -o "$ff.tar.xz" "https://download.mozilla.org/?product=$product&os=linux64&lang=en-US"
-    tar -xf "$ff.tar.xz" -C "$ff" && rm "$ff.tar.xz"
-    touch "$ff/firefox/firefox"
+    if [[ -n "$WINDOWS" ]]; then
+      curl -fsSL --retry 3 -o "$ff/setup.exe" "${url}win64"
+      7z x -y -bso0 -bsp0 -o"$ff" "$ff/setup.exe"
+      mv "$ff/core" "$ff/firefox"
+    else
+      curl -fsSL --retry 3 -o "$ff.tar.xz" "${url}linux64"
+      tar -xf "$ff.tar.xz" -C "$ff" && rm "$ff.tar.xz"
+    fi
+    touch "$ff/firefox/application.ini"
   fi
+  ini=$(tr -d '\r' < "$ff/firefox/application.ini")
   echo
-  echo "== $channel: $("$ff/firefox/firefox" --version)"
-  python3 "$HERE/run.py" --tweaks "$WORK/repo" --firefox "$ff/firefox" --themes "$WORK/themes" "$@" || status=1
+  echo "== $channel: Firefox $(sed -n 's/^Version=//p' <<< "$ini"), build $(sed -n 's/^BuildID=//p' <<< "$ini")"
+  "$PYTHON" -u "$HERE/run.py" --tweaks "$WORK/repo" --firefox "$ff/firefox" --themes "$WORK/themes" "$@" || status=1
 done
 exit $status

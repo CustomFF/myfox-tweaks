@@ -1,5 +1,5 @@
 {
- "beta": [
+ "linux-beta": [
   "50-layout.js <style#custom-horizontal-styles> | :host([custom-launcher=\"true\"])",
   "50-layout.js <style#custom-horizontal-styles> | :host([custom-launcher=\"true\"]) .actions-list",
   "50-layout.js <style#custom-horizontal-styles> | :host([custom-launcher=\"true\"]) .actions-list > moz-button",
@@ -450,7 +450,7 @@
   "user/82-menu-rows.css | menupopup",
   "user/82-menu-rows.css | menupopup ⟶ @media not (-moz-windows-mica-popups)"
  ],
- "stable": [
+ "linux-stable": [
   "50-layout.js <style#custom-horizontal-styles> | :host([custom-launcher=\"true\"])",
   "50-layout.js <style#custom-horizontal-styles> | :host([custom-launcher=\"true\"]) .actions-list",
   "50-layout.js <style#custom-horizontal-styles> | :host([custom-launcher=\"true\"]) .actions-list > moz-button",

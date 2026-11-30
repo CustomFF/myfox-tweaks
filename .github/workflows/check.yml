@@ -1,9 +1,9 @@
 name: Check the tweaks
 
-# check.sh on Firefox stable and beta: a clone of myfox-tweaks at master (or
+# check.sh on Firefox stable and beta, on Linux and Windows: a clone of myfox-tweaks at master (or
 # the release's commit) through the map of the window's states. Called by
 # master's check.yml, which starts by hand and before a release (a failed
-# check is no release); also on a push to this branch. The reports are the
+# check is no release); also on a push to this branch or a ci/ one. The reports are the
 # run's artifacts.
 on:
   workflow_call:
@@ -13,24 +13,36 @@ on:
         type: string
         default: master
   push:
-    branches: [tests]
+    branches: [tests, "ci/**"]
 
 jobs:
   map:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.system }} ${{ matrix.channel }}
+    runs-on: ${{ matrix.system == 'windows' && 'windows-2025' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
+        system: [linux, windows]
         channel: [stable, beta]
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      # The tests, whichever workflow called this one.
+      # The tests: the tests branch's when called (there is a ref then), or
+      # what was pushed.
       - uses: actions/checkout@v7
         with:
-          ref: tests
+          ref: ${{ inputs.ref && 'tests' || github.sha }}
+
+      - name: A bigger screen
+        if: matrix.system == 'windows'
+        shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
 
       - name: The map
         run: |
@@ -41,5 +53,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: check-${{ matrix.channel }}
+          name: check-${{ matrix.system }}-${{ matrix.channel }}
           path: out

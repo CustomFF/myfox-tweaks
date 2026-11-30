@@ -25,6 +25,8 @@ is b in a's shadow DOM. The checks (map.js has them):
     ["attr", sel, name, value]           value: a string, True (there), False
     ["style", sel, property, value, pseudo]  a computed value, sparingly
 
+A scenario with a `system` ("linux", "windows") runs on that one only.
+
 After each scenario run.py also notes which of our CSS rules applied:
 together the scenarios have to keep every rule they reached before
 (covered.json), so a rule that stops applying fails the run, and a new rule
@@ -66,6 +68,9 @@ TAB_ROW = [["leftOf", SELECTED + " .tab-icon-stack", SELECTED + " .tab-close-but
 PINNED_SELECTED = TABS + " .tabbrowser-tab[pinned][selected]"
 PINNED_OTHER = TABS + " .tabbrowser-tab[pinned]:not([selected])"
 SPLIT = "tab-split-view-wrapper"
+MENU = "#toolbar-context-menu"
+MENU_BOX = MENU + " >>> [part~='content']"
+OPEN_MENU = "d.querySelector('%s').openPopup(d.getElementById('nav-bar'), 'after_start');" % MENU
 GROUP = "tab-group"
 
 SCENARIOS = [
@@ -412,5 +417,33 @@ SCENARIOS = [
                 ],
             },
         ],
+    },
+    # A menu (82-menu-rows.css): with room round it for the shadow, but on
+    # Windows 11 filling the window the system draws, edge to edge.
+    {
+        "name": "a menu: room for its shadow",
+        "system": "linux",
+        "steps": [{
+            "js": OPEN_MENU,
+            "expect": [
+                ["visible", MENU_BOX],
+                ["edge", MENU_BOX, "top", ">", MENU, "top"],
+                ["edge", MENU_BOX, "left", ">", MENU, "left"],
+            ],
+        }],
+    },
+    {
+        "name": "a menu: the whole of the system's window",
+        "system": "windows",
+        "steps": [{
+            "js": OPEN_MENU,
+            "expect": [
+                ["visible", MENU_BOX],
+                ["sameRow", MENU_BOX, MENU],
+                ["edge", MENU_BOX, "left", "==", MENU, "left"],
+                ["edge", MENU_BOX, "right", "==", MENU, "right"],
+                ["style", MENU_BOX, "border-top-left-radius", "0px"],
+            ],
+        }],
     },
 ]

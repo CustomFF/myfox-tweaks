@@ -17,15 +17,21 @@ check.sh runs it the usual way: on a clone of the repository at master.
 
     --only TEXT     only the scenarios whose name has TEXT (no coverage check)
     --update        write what the scenarios reach now into covered.json
-    --out DIR       report-<channel>.json there: the failures, the rules no scenario
+    --update-from DIR   the same from the reports in DIR (and below), with no
+                    run: another system's, from a CI run's artifacts
+    --out DIR       report-<system>-<channel>.json there: the failures, the rules no scenario
                     reaches, the merged scan
 
 Fails (exit 1) if a check of a scenario fails, or a rule covered.json has
-for this Firefox channel (stable or beta) no longer applies in any scenario.
+for this system and Firefox channel (linux-stable...) no longer applies in any scenario.
 Rules nothing reaches are listed, not failed: each is a state the map
 doesn't have yet, or a rule that has outlived what it was for.
+
+Headless on Linux; on Windows in a window, as there Firefox draws its frame
+and menus with the system's (Mica), which headless doesn't have.
 """
 import argparse
+import glob
 import importlib.util
 import json
 import os
@@ -84,9 +90,14 @@ def launch(ROOT, firefox, themes, port):
         for k, v in PREFS.items():
             f.write("user_pref(%s, %s);\n" % (json.dumps(k), json.dumps(v)))
     env = dict(os.environ, MOZ_HEADLESS_WIDTH="1366", MOZ_HEADLESS_HEIGHT="768")
-    exe = os.path.join(firefox, "firefox.exe" if os.name == "nt" else "firefox")
-    proc = subprocess.Popen([exe, "-no-remote", "-profile", profile, "--headless",
-                             "--start-debugger-server", str(port), "about:blank"],
+    if os.name == "nt":
+        # Firefox's launcher process stays while the browser runs: stop()
+        # ends the two by its id.
+        args = [os.path.join(firefox, "firefox.exe"), "--wait-for-browser", "-width", "1366", "-height", "768"]
+    else:
+        args = [os.path.join(firefox, "firefox"), "--headless"]
+    proc = subprocess.Popen(args + ["-no-remote", "-profile", profile,
+                                    "--start-debugger-server", str(port), "about:blank"],
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(120):
         try:
@@ -95,9 +106,22 @@ def launch(ROOT, firefox, themes, port):
         except OSError:
             time.sleep(1)
     else:
-        proc.kill()
+        stop(proc, profile)
         sys.exit("Firefox didn't open its debugger server on %d" % port)
     return proc, profile
+
+
+def stop(proc, profile):
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        proc.kill()
+    try:
+        proc.wait(30)
+    except subprocess.TimeoutExpired:
+        pass
+    shutil.rmtree(profile, ignore_errors=True)
 
 
 def browser(css_report):
@@ -129,6 +153,10 @@ def browser(css_report):
                 time.sleep(1)
             sys.exit("The browser window or MyFox's first start didn't finish")
 
+        def system(self):
+            name = self.eval("Services.appinfo.OS")
+            return {"WINNT": "windows", "Darwin": "mac"}.get(name, name.lower())
+
         def channel(self):
             ch = self.eval("Services.prefs.getDefaultBranch('').getCharPref('app.update.channel', '')")
             return "beta" if ch in ("beta", "aurora") else "stable"
@@ -149,16 +177,43 @@ def merge(into, report):
             into[k]["matches"][d] = max(into[k]["matches"].get(d, 0), n)
 
 
+def load_covered():
+    if not os.path.exists(COVERED):
+        return {}
+    with open(COVERED) as f:
+        return json.load(f)
+
+
+def save_covered(target, reached):
+    covered = load_covered()
+    covered[target] = reached
+    with open(COVERED, "w") as f:
+        json.dump(covered, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write("\n")
+    print("\ncovered.json: %d rules for %s" % (len(reached), target))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--tweaks", metavar="DIR", required=True, help="a checkout of myfox-tweaks")
+    p.add_argument("--tweaks", metavar="DIR", help="a checkout of myfox-tweaks")
     p.add_argument("--firefox", metavar="DIR")
     p.add_argument("--themes", metavar="DIR", help="myfox-dark.xpi and myfox-light.xpi")
     p.add_argument("--port", type=int)
     p.add_argument("--only", metavar="TEXT")
     p.add_argument("--update", action="store_true")
+    p.add_argument("--update-from", metavar="DIR")
     p.add_argument("--out", metavar="DIR")
     a = p.parse_args()
+    if a.update_from:
+        for path in sorted(glob.glob(os.path.join(a.update_from, "**", "report-*.json"), recursive=True)):
+            with open(path) as f:
+                report = json.load(f)
+            if report["only"] or report["failures"]:
+                sys.exit("%s isn't a whole run with no failed check" % path)
+            save_covered(report["target"], sorted(key(x) for x in report["rules"] if x["matches"]))
+        return
+    if not a.tweaks:
+        p.error("--tweaks")
     if not a.firefox and not a.port:
         p.error("--firefox or --port")
     if a.firefox and not a.themes:
@@ -173,15 +228,17 @@ def main():
     try:
         ff = Browser(port)
         ff.ready()
-        channel = ff.channel()
+        system = ff.system()
+        target = system + "-" + ff.channel()
         version = ff.eval("Services.appinfo.version")
         theme = ff.eval("Services.prefs.getStringPref('extensions.activeThemeID', '')")
-        print("Firefox %s (%s), theme %s" % (version, channel, theme))
+        print("Firefox %s (%s), theme %s" % (version, target, theme))
         if not theme.startswith("myfox-"):
             sys.exit("Not a MyFox theme: the tabs' and controls' styles would be off")
 
-        failures, rules = [], {}
-        scenarios = [s for s in MAP.SCENARIOS if not a.only or a.only in s["name"]]
+        failures, rules, no_baseline = [], {}, False
+        scenarios = [s for s in MAP.SCENARIOS if (not a.only or a.only in s["name"])
+                     and s.get("system", system) == system]
         prefs = sorted({k for s in MAP.SCENARIOS for st in s["steps"] for k in st.get("prefs", {})})
         for s in scenarios:
             bad = []
@@ -206,18 +263,12 @@ def main():
         never = sorted(k for k, r in rules.items() if not r["matches"])
         lost = []
         if not a.only:
-            covered = {}
-            if os.path.exists(COVERED):
-                with open(COVERED) as f:
-                    covered = json.load(f)
             if a.update:
-                covered[channel] = reached
-                with open(COVERED, "w") as f:
-                    json.dump(covered, f, ensure_ascii=False, indent=1)
-                    f.write("\n")
-                print("\ncovered.json: %d rules for %s" % (len(reached), channel))
+                save_covered(target, reached)
             else:
-                was = covered.get(channel, [])
+                covered = load_covered()
+                no_baseline = target not in covered
+                was = covered.get(target, [])
                 lost = [k for k in was if k not in rules or not rules[k]["matches"]]
                 new = [k for k in reached if k not in was]
                 if lost:
@@ -226,22 +277,22 @@ def main():
                         print("  " + k[:160])
                 if new:
                     print("\nApplies now, not in covered.json (--update to add): %d" % len(new))
-            print("\nRules no scenario reaches: %d (in report-%s.json with --out)" % (len(never), channel))
+            print("\nRules no scenario reaches: %d (in report-%s.json with --out)" % (len(never), target))
 
         if a.out:
             os.makedirs(a.out, exist_ok=True)
-            with open(os.path.join(a.out, "report-%s.json" % channel), "w") as f:
-                json.dump({"firefox": version, "channel": channel, "failures": failures, "lost": lost,
+            with open(os.path.join(a.out, "report-%s.json" % target), "w") as f:
+                json.dump({"firefox": version, "target": target, "only": a.only, "failures": failures, "lost": lost,
                            "unreached": never, "rules": list(rules.values())}, f, ensure_ascii=False, indent=1)
-        if failures or lost:
+        if failures or lost or no_baseline:
             print("\nFAILED: %d check(s), %d rule(s) lost" % (len(failures), len(lost)))
+            if no_baseline:
+                print("covered.json has nothing for %s" % target)
             sys.exit(1)
         print("\nOK")
     finally:
         if proc:
-            proc.kill()
-            proc.wait()
-            shutil.rmtree(profile, ignore_errors=True)
+            stop(proc, profile)
 
 
 if __name__ == "__main__":
