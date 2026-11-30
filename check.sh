@@ -82,8 +82,8 @@ for channel in $CHANNELS; do
     url="https://download.mozilla.org/?product=$product&lang=en-US&os="
     rm -rf "$ff" && mkdir -p "$ff"
     if [[ -n "$WINDOWS" ]]; then
-      curl -fsSL --retry 3 -o "$ff/setup.exe" "${url}win64"
-      7z x -y -bso0 -bsp0 -o"$ff" "$ff/setup.exe"
+      curl -fsSL --retry 3 -o "$ff.exe" "${url}win64"
+      7z x -y -bso0 -bsp0 -o"$ff" "$ff.exe" && rm "$ff.exe"
       mv "$ff/core" "$ff/firefox"
     else
       curl -fsSL --retry 3 -o "$ff.tar.xz" "${url}linux64"
