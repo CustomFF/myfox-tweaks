@@ -1,7 +1,8 @@
 # Testing these tweaks
 
-An automated check of the map of the window's states (below), static
-checks, and a manual checklist, run after applying the tweaks (by hand per `README.md`, or via
+An automated check of the map of the window's states (on the `tests`
+branch, below), static checks, and a manual checklist, run after applying
+the tweaks (by hand per `README.md`, or via
 [myfox](https://github.com/CustomFF/myfox)) and restarting Firefox.
 Test on beta first, stable only once beta looks right (Firefox's Nova
 redesign is beta-only and several selectors depend on it).
@@ -45,29 +46,23 @@ a content process (about:logins, about:newtab) aren't reached.
 
 ## The map: an automated check, run before every release
 
-`tests/map.py` lists the states of the window the tweaks change (tabs
-horizontal or vertical, on either side, expanded or collapsed, apart from
-the sidebar; the launcher's row above the sidebar; a tab under the pointer)
-and what has to be true in each: where things are and in what order, what
-is inside what, what is shown. `tests/run.py` puts a new profile with this
-checkout's tweaks and MyFox's themes through them, headless, and with
-`scripts/css-report.js` notes which of our rules applied in some scenario:
-a rule `tests/covered.json` has for the channel that no longer applies
-fails the run, as a failed check does.
+The `tests` branch holds it, and nothing else: the states of the window the
+tweaks change, what has to be true in each, and which of our CSS rules some
+state has to keep reaching. Its `check.sh` clones this repository, checks
+out master and puts Firefox stable and beta with those tweaks and MyFox's
+themes through it (its README has the rest):
 
 ```bash
-tests/run.py --firefox <a copy of Firefox> --themes <dir with myfox-dark.xpi, myfox-light.xpi>
-tests/run.py --port 6100        # a test Firefox already running (never a profile in use)
-tests/run.py --firefox … --themes … --update   # after checking: what applies now into covered.json
+git worktree add ../tweaks-tests tests   # once
+../tweaks-tests/check.sh                 # the local master, pushed or not
 ```
 
-`.github/workflows/check.yml` runs it on Firefox stable and beta (by hand,
-from the Actions tab), and the release workflow runs it first: a failed
-check is no release. Fix it, move the tag, push it again.
-
-A new state the tweaks style (a new rule, a new setting) gets a scenario or
-a step in the map; the run lists the rules no scenario reaches. After a
-change that is meant to change what applies, `--update` on both channels.
+The release workflow (`tweaks.yml`) runs it first, for the commit being
+released: a failed check is no release. Fix it, move the tag, push it again.
+By hand: "Check the tweaks" in the Actions tab.
+A change meant to change what applies (a selector rewritten, a rule removed)
+is followed on the `tests` branch by `check.sh -- --update`; a new state the
+tweaks style, by a scenario in its map.
 
 ## Before a release: a new profile, stable and beta, Linux and Windows
 

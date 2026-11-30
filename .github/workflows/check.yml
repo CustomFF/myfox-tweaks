@@ -1,52 +1,16 @@
 name: Check the tweaks
 
-# Puts Firefox stable and beta with this commit's tweaks and MyFox's themes
-# through the map of the window's states (tests/map.py, tests/run.py). By
-# hand, or called by the release workflow before a release: a failed check
-# is no release. The report (the failures, the rules no scenario reaches)
-# is the run's artifact.
+# The check itself is on the tests branch (its check.yml); here it only
+# starts: by hand from the Actions tab (GitHub offers that for the default
+# branch's workflows only), and by the release workflow before a release.
 on:
   workflow_dispatch: {}
   workflow_call: {}
 
 jobs:
-  map:
-    runs-on: ubuntu-latest
+  check:
+    uses: CustomFF/myfox-tweaks/.github/workflows/check.yml@tests
+    with:
+      ref: ${{ github.sha }}
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        channel: [stable, beta]
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Syntax of the privileged JS
-        run: |
-          for f in autoconfig/myfox.cfg autoconfig/myfox/*.js; do
-            cp "$f" "$RUNNER_TEMP/fc.js" && node --check "$RUNNER_TEMP/fc.js" || { echo "::error file=$f::syntax error"; exit 1; }
-          done
-
-      - name: Firefox
-        run: |
-          product=$([[ "${{ matrix.channel }}" == beta ]] && echo firefox-beta-latest-ssl || echo firefox-latest-ssl)
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ff.tar.xz" "https://download.mozilla.org/?product=$product&os=linux64&lang=en-US"
-          mkdir "$RUNNER_TEMP/ff" && tar -xf "$RUNNER_TEMP/ff.tar.xz" -C "$RUNNER_TEMP/ff"
-          "$RUNNER_TEMP/ff/firefox/firefox" --version
-
-      - name: MyFox's themes
-        run: |
-          tag=$(gh release list --limit 200 --json tagName -q '[.[] | select(.tagName | startswith("themes-"))][0].tagName')
-          [[ -n "$tag" && "$tag" != null ]] || { echo "::error::no themes-* release"; exit 1; }
-          gh release download "$tag" -D "$RUNNER_TEMP/themes" -p '*.xpi'
-
-      - name: The map
-        run: python3 tests/run.py --firefox "$RUNNER_TEMP/ff/firefox" --themes "$RUNNER_TEMP/themes" --out out
-
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: check-${{ matrix.channel }}
-          path: out
