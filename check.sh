@@ -37,7 +37,9 @@ done
 if [[ -z "$REPO" ]]; then
   REPO=$(git -C "$HERE" rev-parse --path-format=absolute --git-common-dir)
 fi
-mkdir -p "$WORK"
+# The test profiles too: /tmp may be in memory.
+mkdir -p "$WORK/tmp"
+export TMPDIR="$WORK/tmp"
 
 echo "== myfox-tweaks $REF from $REPO"
 rm -rf "$WORK/repo"
