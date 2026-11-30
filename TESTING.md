@@ -50,7 +50,8 @@ The `tests` branch holds it, and nothing else: the states of the window the
 tweaks change, what has to be true in each, and which of our CSS rules some
 state has to keep reaching. Its `check.sh` clones this repository, checks
 out master and puts Firefox stable and beta with those tweaks and MyFox's
-themes through it (its README has the rest):
+themes through it, on the system it is run on; on GitHub, on Linux and on
+Windows (its README has the rest):
 
 ```bash
 git worktree add ../tweaks-tests tests   # once
