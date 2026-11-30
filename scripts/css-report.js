@@ -170,6 +170,24 @@
   const unreachable = [];
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
+  // Until the document getDoc() gives has loaded and no longer grows (the
+  // pages build themselves after the load, on a busy machine for seconds):
+  // the same number of elements for 1.5s, 20s at most. No document (a
+  // content process's) is settled too, once `busy` is over.
+  async function settled(getDoc, busy = () => false) {
+    let last = -1, same = 0;
+    for (let i = 0; i < 40 && same < 3; i++) {
+      await wait(500);
+      let doc = null;
+      try { doc = getDoc(); } catch(e) {}
+      let loading = busy() || (doc && doc.readyState !== "complete");
+      let count = 0;
+      if (doc && !loading) for (let el of elementsOf(doc)) count++;
+      same = !loading && count === last ? same + 1 : 0;
+      last = loading ? -1 : count;
+    }
+  }
+
   // params.views: also a window of its own with the pages the tweaks style,
   // and every sidebar panel opened in it in turn; closed afterwards.
   async function scanViews() {
@@ -185,13 +203,14 @@
       for (let url of PAGES) {
         let tab = win.gBrowser.addTab(url, { triggeringPrincipal: P });
         win.gBrowser.selectedTab = tab;
-        await wait(1500);
+        await settled(() => tab.linkedBrowser.contentDocument,
+                      () => tab.hasAttribute("busy") || tab.linkedBrowser.currentURI.spec === "about:blank");
         if (!tab.linkedBrowser.contentDocument) unreachable.push(url + " (content process)");
       }
       // Every page selected in turn: a background tab's layout may lag.
       for (let tab of win.gBrowser.tabs) {
         win.gBrowser.selectedTab = tab;
-        await wait(300);
+        await settled(() => tab.linkedBrowser.contentDocument);
         scan(docsUnder([tab.linkedBrowser.contentDocument]).filter(Boolean));
       }
       // The window itself with all of them open.
@@ -201,7 +220,8 @@
         for (let id of sb.sidebars.keys()) {
           try {
             await sb.show(id);
-            await wait(1500);
+            await settled(() => sb.browser?.contentDocument,
+                          () => sb.browser?.currentURI?.spec === "about:blank");
             scan([win.document, ...docsUnder([sb.browser?.contentDocument]).filter(Boolean)]);
           } catch(e) {
             unreachable.push("sidebar " + id + ": " + e);
