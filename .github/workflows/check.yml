@@ -50,6 +50,10 @@ jobs:
             --ref "${{ inputs.ref || 'master' }}" --channel ${{ matrix.channel }} \
             --work "$RUNNER_TEMP/check" -- --out out
 
+      - name: What our rules hit that they didn't in the last release
+        if: always()
+        run: cat out/new-elements-*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:

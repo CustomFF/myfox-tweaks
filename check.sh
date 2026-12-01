@@ -15,6 +15,9 @@
 #   after --   run.py's own: --only TEXT, --update (into this checkout's
 #              covered.json), --out DIR
 #
+# Compares with the reports of the newest release that has them (run.py's
+# --compare): what our rules hit now and didn't there.
+#
 # On Windows in Git Bash, with 7z. Needs git, curl, tar, python3, gh (the
 # themes come from a themes-* release);
 # node, if there, checks the privileged JS's syntax first.
@@ -74,6 +77,15 @@ if [[ -z "$(find "$WORK/themes" -name '*.xpi' -mmin -720 2>/dev/null)" ]]; then
   gh release download "$tag" -R CustomFF/myfox-tweaks -D "$WORK/themes" -p '*.xpi'
 fi
 
+# The newest release's reports; without them (none, no network) no comparison.
+rm -rf "$WORK/reports" && mkdir -p "$WORK/reports"
+for tag in $(gh release list -R CustomFF/myfox-tweaks --limit 30 --json tagName -q '.[].tagName | select(test("^[0-9]+[.][0-9]+$"))' | head -5); do
+  if gh release download "$tag" -R CustomFF/myfox-tweaks -D "$WORK/reports" -p 'report-*.json' 2>/dev/null; then
+    echo "== compared with $tag"
+    break
+  fi
+done
+
 status=0
 for channel in $CHANNELS; do
   ff="$WORK/firefox-$channel"
@@ -94,6 +106,6 @@ for channel in $CHANNELS; do
   ini=$(tr -d '\r' < "$ff/firefox/application.ini")
   echo
   echo "== $channel: Firefox $(sed -n 's/^Version=//p' <<< "$ini"), build $(sed -n 's/^BuildID=//p' <<< "$ini")"
-  "$PYTHON" -u "$HERE/run.py" --tweaks "$WORK/repo" --firefox "$ff/firefox" --themes "$WORK/themes" "$@" || status=1
+  "$PYTHON" -u "$HERE/run.py" --tweaks "$WORK/repo" --firefox "$ff/firefox" --themes "$WORK/themes" --compare "$WORK/reports" "$@" || status=1
 done
 exit $status

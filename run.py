@@ -27,6 +27,11 @@ for this system and Firefox channel (linux-stable...) no longer applies in any s
 Rules nothing reaches are listed, not failed: each is a state the map
 doesn't have yet, or a rule that has outlived what it was for.
 
+--compare DIR: after a whole run, what our rules newly hit since the reports
+there (report-<system>-<channel>.json, a release's): a rule that began to hit
+another kind of element, with a Firefox update or a change of ours. Printed,
+never failed: many are meant. In --out, new-elements-<system>-<channel>.md.
+
 Headless on Linux; on Windows in a window, as there Firefox draws its frame
 and menus with the system's (Mica), which headless doesn't have.
 """
@@ -35,6 +40,7 @@ import glob
 import importlib.util
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -177,6 +183,45 @@ def merge(into, report):
             into[k]["matches"][d] = max(into[k]["matches"].get(d, 0), n)
 
 
+def kinds(rule):
+    """The kinds of element a rule hit, without the numbers Firefox puts in
+    ids (a tab's, a panel's), which differ from run to run."""
+    return {re.sub(r"\d+", "N", d) for d in rule["matches"]}
+
+
+def compare(old, rules):
+    """{element kind: [rules that hit it now and didn't]}, for the rules that
+    were there and hit something."""
+    before = {key(r): kinds(r) for r in old["rules"] if r["matches"]}
+    new = {}
+    for k, r in sorted(rules.items()):
+        for d in sorted(kinds(r) - before[k]) if k in before else ():
+            new.setdefault(d, []).append(k)
+    return new
+
+
+def compare_text(old, rules, version, target):
+    new = compare(old, rules)
+    known = {key(r) for r in old["rules"]}
+    # A rewritten selector is another rule here: what it hits, in short.
+    added = sorted(k for k, r in rules.items() if k not in known and r["matches"])
+    head = "%s: new elements under our rules since Firefox %s" % (target, old["firefox"])
+    if old["firefox"] != version:
+        head += " (now %s)" % version
+    lines = ["%s: %s" % (head, len(new) or "none"), ""]
+    for d, ks in sorted(new.items()):
+        lines.append("- `%s`: %d rule%s" % (d, len(ks), "" if len(ks) == 1 else "s"))
+        lines += ["  - `%s`" % k for k in ks[:5]]
+        if len(ks) > 5:
+            lines.append("  - and %d more" % (len(ks) - 5))
+    if added:
+        lines += ["", "New or rewritten rules, and the kinds of element they hit: %d" % len(added), ""]
+        for k in added:
+            hit = sorted(kinds(rules[k]))
+            lines.append("- `%s`: %d (%s%s)" % (k, len(hit), "; ".join(hit[:3]), "; ..." if len(hit) > 3 else ""))
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def load_covered():
     if not os.path.exists(COVERED):
         return {}
@@ -202,6 +247,7 @@ def main():
     p.add_argument("--only", metavar="TEXT")
     p.add_argument("--update", action="store_true")
     p.add_argument("--update-from", metavar="DIR")
+    p.add_argument("--compare", metavar="DIR")
     p.add_argument("--out", metavar="DIR")
     a = p.parse_args()
     if a.update_from:
@@ -284,6 +330,18 @@ def main():
             with open(os.path.join(a.out, "report-%s.json" % target), "w") as f:
                 json.dump({"firefox": version, "target": target, "only": a.only, "failures": failures, "lost": lost,
                            "unreached": never, "rules": list(rules.values())}, f, ensure_ascii=False, indent=1)
+        if a.compare and not a.only:
+            path = os.path.join(a.compare, "report-%s.json" % target)
+            if os.path.exists(path):
+                with open(path) as f:
+                    old = json.load(f)
+                text = compare_text(old, rules, version, target)
+            else:
+                text = "%s: no report of a release to compare with\n" % target
+            print("\n" + text)
+            if a.out:
+                with open(os.path.join(a.out, "new-elements-%s.md" % target), "w") as f:
+                    f.write(text)
         if failures or lost or no_baseline:
             print("\nFAILED: %d check(s), %d rule(s) lost" % (len(failures), len(lost)))
             if no_baseline:
