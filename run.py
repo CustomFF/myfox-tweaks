@@ -64,6 +64,11 @@ PREFS = {
     "app.update.disabledForTesting": True,
     "extensions.autoDisableScopes": 0,
     "browser.shell.checkDefaultBrowser": False,
+    # Wherever the machine is (GitHub's are in several countries): search
+    # engines and parts of Settings differ by region.
+    "browser.region.network.url": "",
+    "browser.region.update.enabled": False,
+    "browser.search.region": "US",
 }
 
 

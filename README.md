@@ -42,8 +42,7 @@ move the tag, push it again. By hand: "Check the tweaks" in the Actions tab
   (`report-<system>-<channel>.json`: every rule, and the elements it hit).
   A run compares with the newest ones and lists the kinds of element a rule
   hits now and didn't there (in the log and the run's summary). It fails
-  nothing: many are meant, and a Firefox update brings its own. The reports
-  are GitHub's machines': run elsewhere, what Firefox shows by region differs.
+  nothing: many are meant, and a Firefox update brings its own.
 - `check.sh`: the clone, the downloads (Firefox, the themes), run.py on each
   channel. `.github/workflows/check.yml` runs it.
 
