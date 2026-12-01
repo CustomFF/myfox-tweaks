@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # GITHUB_TOKEN defaults to read-only; release creation needs write
+      actions: read     # the check's reports, this run's artifacts
     env:
       TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
       RELEASE: ${{ github.event_name == 'push' || !inputs.dry_run }}
@@ -63,6 +64,17 @@ jobs:
       - name: Build the assets
         run: ./scripts/build-tweaks-dist.sh build/dist
 
+      # They go with the release: the next one's check compares with them.
+      - name: The check's reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -p 'check-*' -D build/check
+          mkdir build/reports
+          find build/check -name 'report-*.json' -exec mv -t build/reports {} +
+          ls build/reports
+          [[ $(ls build/reports | wc -l) -eq 4 ]] || { echo "::error::not the four reports"; exit 1; }
+
       - uses: actions/upload-artifact@v7
         with:
           name: myfox-tweaks
@@ -74,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/changelog_to_json.py --notes "$TAG" > build/notes.md
-          gh release create "$TAG" build/dist/myfox-tweaks.tar.gz build/dist/changelog.json \
+          gh release create "$TAG" build/dist/myfox-tweaks.tar.gz build/dist/changelog.json build/reports/*.json \
             --title "Tweaks $TAG" \
             --notes-file build/notes.md \
             --target "$GITHUB_SHA" \

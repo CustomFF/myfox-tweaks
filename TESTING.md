@@ -77,14 +77,11 @@ working one:
 - [ ] on the current stable and the current beta, on Linux and on Windows
       (the VM): the checklist below on a new profile, with no settings
       touched first
-- [ ] `scripts/css-report.py --open-views --save <os>-<channel>.json` on each
-      (`linux-beta.json`, `windows-stable.json`, …), then
-      `--load <os>-<channel>.json --diff <the previous release's>`: a rule that
-      applied there and no longer does (or now hits something it didn't) is
-      explained before the release, not after. The scans aren't kept in the
-      repository: they go with the release
-      (`gh release upload <tag> *.json`), and the previous ones come from
-      there (`gh release download <previous tag> -p '*-*.json'`)
+- [ ] the check's summary (the run's page in Actions): which kinds of element
+      our rules hit that they didn't in the last release, and the new rules.
+      It fails nothing, so each is looked at: meant, Firefox's own change, or
+      a rule that got too broad. "Check the tweaks" by hand shows it before
+      the tag; its reports go with the release by themselves
 - [ ] anything found here holds the release
 
 ## Fresh profile, first start
