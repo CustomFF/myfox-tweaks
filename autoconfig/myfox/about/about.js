@@ -377,7 +377,8 @@ function launchMyfox(run, args) {
 
 // A switch for a MyFox pref (a moz-toggle in Settings), kept in step with
 // about:config: the container tabs' gradient (myfox.tabs.containerGradient,
-// read by 20-tabs.css and 75-split-view.css), the vertical tabs apart from
+// read by 20-tabs.css and 75-split-view.css), the vintage tabs
+// (myfox.tabs.vintage, 52-vintage-tabs.css), the vertical tabs apart from
 // the sidebar (myfox.sidebar.tabsApart, ../51-tabs-apart.js).
 function initPrefToggle(id, pref, labelKey) {
   let toggle = document.getElementById(id);
@@ -1397,6 +1398,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("restart-button").addEventListener("click", onUser(() => restartFirefox()));
   initAppearance();
   initPrefToggle("container-toggle", "myfox.tabs.containerGradient", "aboutpage.containerGradient.label");
+  initPrefToggle("vintage-toggle", "myfox.tabs.vintage", "aboutpage.vintageTabs.label");
   initPrefToggle("tabs-apart-toggle", "myfox.sidebar.tabsApart", "aboutpage.tabsApart.label");
   blmReady = initBookmarklets();
   let myfox = await loadMyfox();
