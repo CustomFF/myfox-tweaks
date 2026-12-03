@@ -324,6 +324,18 @@
         & tab-group[collapsed] > .tab-group-overflow-count-container {
             padding-inline: 4px calc(var(--myfox-vintage-hem) * 0.5) !important;
         }
+        /* The number's circle (77-tab-groups.css: 1.6em, taller than the
+           label's box) inside that box, in the middle of it, as the name. */
+        & tab-group[collapsed] .tab-group-overflow-count,
+        & tab-group[collapsed]:not([hasactivetab]) > .tab-group-overflow-count-container::before {
+            min-width: 16px !important;
+            height: 16px !important;
+            margin-top: var(--myfox-vintage-group-top) !important;
+            padding-inline: 4px !important;
+            border-radius: 8px !important;
+            font-size: 10px !important;
+            line-height: 16px !important;
+        }
 
         /* A tab in the background in the big group. Its sides straight, or
            curved (--myfox-vintage-start/-end, and the container's line
