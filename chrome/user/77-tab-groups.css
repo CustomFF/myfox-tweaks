@@ -13,8 +13,9 @@
     }
     /* The label and the end of the shelf take their places in the stack of
        cards, as the tabs do (50-tab-ears.css), so their ears lie under or
-       over the neighbors' as a tab's would. */
-    & > :is(.tab-group-label-container, .tab-group-overflow-count-container) {
+       over the neighbors' as a tab's would; not a label being dragged:
+       Firefox moves that, position: absolute. */
+    & > :is(.tab-group-label-container:not([dragtarget]), .tab-group-overflow-count-container) {
         position: relative !important;
         z-index: var(--myfox-stack-pos) !important;
     }
