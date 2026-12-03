@@ -11,56 +11,123 @@
    User sheet, imported by ../userChrome.css. */
 
 @media -moz-pref("myfox.tabs.vintage") {
-    /* Every rule names the strip itself: the specificity of a nested rule
-       counts its own selector, not the parent's. Three ids: the ears' rules
-       (50-tab-ears.css) name two and a few classes more. */
     :root[theme-effective-id^="myfox-"] {
         /* The hem's width on each side, and the silhouette: its sides (an
            image each, the picture's edge) and the middle between them. */
         --myfox-vintage-hem: 31px;
+        --myfox-vintage-side-start: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1 0L0.793 0.019L0.7 0.056L0.635 0.093L0.596 0.13L0.564 0.167L0.536 0.204L0.518 0.241L0.504 0.278L0.486 0.315L0.468 0.389L0.454 0.463L0.443 0.537L0.421 0.611L0.39 0.722L0.375 0.759L0.352 0.796L0.332 0.833L0.3 0.87L0.26 0.907L0.2 0.944L0.11 0.98L0 1L1 1Z'/%3E%3C/svg%3E");
+        --myfox-vintage-side-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0L0.207 0.019L0.3 0.056L0.365 0.093L0.404 0.13L0.436 0.167L0.464 0.204L0.482 0.241L0.496 0.278L0.514 0.315L0.532 0.389L0.546 0.463L0.557 0.537L0.579 0.611L0.61 0.722L0.625 0.759L0.648 0.796L0.668 0.833L0.7 0.87L0.74 0.907L0.8 0.944L0.89 0.98L1 1L0 1Z'/%3E%3C/svg%3E");
         --myfox-vintage-shape:
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M1 0L0.793 0.019L0.7 0.056L0.635 0.093L0.596 0.13L0.564 0.167L0.536 0.204L0.518 0.241L0.504 0.278L0.486 0.315L0.468 0.389L0.454 0.463L0.443 0.537L0.421 0.611L0.39 0.722L0.375 0.759L0.352 0.796L0.332 0.833L0.3 0.87L0.26 0.907L0.2 0.944L0.11 0.98L0 1L1 1Z'/%3E%3C/svg%3E") left / var(--myfox-vintage-hem) 100% no-repeat,
+            var(--myfox-vintage-side-start) left / var(--myfox-vintage-hem) 100% no-repeat,
             linear-gradient(#000 0 0) center / calc(100% - 2 * var(--myfox-vintage-hem) + 1px) 100% no-repeat,
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0L0.207 0.019L0.3 0.056L0.365 0.093L0.404 0.13L0.436 0.167L0.464 0.204L0.482 0.241L0.496 0.278L0.514 0.315L0.532 0.389L0.546 0.463L0.557 0.537L0.579 0.611L0.61 0.722L0.625 0.759L0.648 0.796L0.668 0.833L0.7 0.87L0.74 0.907L0.8 0.944L0.89 0.98L1 1L0 1Z'/%3E%3C/svg%3E") right / var(--myfox-vintage-hem) 100% no-repeat;
+            var(--myfox-vintage-side-end) right / var(--myfox-vintage-hem) 100% no-repeat;
+        /* A split view's halves: each one side and the middle. */
+        --myfox-vintage-shape-start:
+            var(--myfox-vintage-side-start) left / var(--myfox-vintage-hem) 100% no-repeat,
+            linear-gradient(#000 0 0) right / calc(100% - var(--myfox-vintage-hem) + 1px) 100% no-repeat;
+        --myfox-vintage-shape-end:
+            linear-gradient(#000 0 0) left / calc(100% - var(--myfox-vintage-hem) + 1px) 100% no-repeat,
+            var(--myfox-vintage-side-end) right / var(--myfox-vintage-hem) 100% no-repeat;
+        /* The silhouette's light from the top, fainter where the title is
+           (its color, --myfox-vintage-glow, per theme below); a hovered
+           tab's fill; the thin line between flat tabs. */
+        --myfox-vintage-light: linear-gradient(var(--myfox-vintage-glow), color-mix(in srgb, var(--myfox-vintage-glow) 35%, transparent) 50%, transparent 85%);
+        --myfox-vintage-fill-hover: color-mix(in srgb, var(--tab-background-color-selected), var(--toolbar-text-color) var(--myfox-tab-hover-lift));
+        --myfox-vintage-separator: color-mix(in srgb, currentColor 30%, transparent);
+    }
+    /* The light's color, and the base a container's outline is toned down
+       toward. */
+    :root[theme-effective-id^="myfox-dark"] {
+        --myfox-vintage-glow: rgba(255, 255, 255, 0.1);
+        --myfox-vintage-outline-base: rgb(0, 0, 0);
+    }
+    :root[theme-effective-id^="myfox-light"] {
+        --myfox-vintage-glow: rgba(255, 255, 255, 0.8);
+        --myfox-vintage-outline-base: rgba(0, 0, 0, 0.5);
+    }
 
+    /* The tab strip. Three ids: the ears' rules (50-tab-ears.css) name two
+       and more classes. */
+    :root[theme-effective-id^="myfox-"] #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) {
         /* Tabs overlap by half a hem: a hem lies over its neighbor's edge. */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab {
+        & .tabbrowser-tab {
             margin-inline: calc(var(--myfox-vintage-hem) * -0.5) !important;
             position: relative !important;
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:first-of-type {
+        & .tabbrowser-tab:first-of-type {
             margin-inline-start: 0 !important;
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab > .tab-stack > .tab-background {
+        & .tabbrowser-tab > .tab-stack > .tab-background {
             margin-inline: 0 !important;
             border-radius: 0 !important;
             mask: var(--myfox-vintage-shape) !important;
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab > .tab-stack > .tab-background::before,
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab > .tab-stack > .tab-background::after {
+        & .tabbrowser-tab > .tab-stack > .tab-background::before,
+        & .tabbrowser-tab > .tab-stack > .tab-background::after {
             display: none !important;
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab > .tab-stack > .tab-content {
+        & .tabbrowser-tab > .tab-stack > .tab-content {
             /* Inside the silhouette: its side runs about half a hem in from
                the edge where the icon is, the icon 8px further. */
             padding-inline: calc(var(--myfox-vintage-hem) * 0.5 + 8px) !important;
         }
 
-        /* In the background: flat, no card, no fade, no shape. */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected], [multiselected], :hover) > .tab-stack > .tab-background {
+        /* The title: the whole width up to the tab's padding (as far from
+           the end as the icon is from the start), cut with an ellipsis, not
+           faded out. The close button lies over its end, out of the way
+           until the pointer is on the tab (70-vertical-tabs-close.css shows
+           it then), and the title fades under it then. */
+        & .tabbrowser-tab .tab-label-container {
+            mask-image: none !important;
+            overflow: hidden !important;
+        }
+        & .tabbrowser-tab .tab-label {
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 100% !important;
+            /* Firefox centers it in its box ("safe center"): from the start. */
+            align-self: stretch !important;
+        }
+        & .tabbrowser-tab .tab-close-button {
+            position: absolute !important;
+            inset-inline-end: calc(var(--myfox-vintage-hem) * 0.5 + 6px) !important;
+            top: calc(50% - 10px) !important;
+            margin: 0 !important;
+        }
+        & .tabbrowser-tab:not([pinned]):hover .tab-label-container {
+            mask-image: linear-gradient(to left, transparent 20px, black 32px) !important;
+        }
+
+        /* In the background: flat, no card, no fade, no shape, a thin line
+           between tabs (none by the selected or hovered one). */
+        & .tabbrowser-tab:not([selected], [multiselected], :hover) > .tab-stack > .tab-background {
             background: none !important;
             border-color: transparent !important;
             mask: none !important;
         }
+        & .tabbrowser-tab:not([selected], [multiselected], :hover):not(:has(+ .tabbrowser-tab:is([selected], [multiselected], :hover)))::after {
+            content: "" !important;
+            position: absolute !important;
+            inset-inline-end: calc(var(--myfox-vintage-hem) * 0.5) !important;
+            top: 25% !important;
+            height: 50% !important;
+            width: 1px !important;
+            background: var(--myfox-vintage-separator) !important;
+            pointer-events: none !important;
+        }
+
         /* A container tab. Not the top border 20-tabs.css draws: on the
-           silhouette's edge it lay over the tab. */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background {
+           silhouette's edge it lay over the tab. Flat: a thin faint line
+           inside the tab, just under its top, from near one separator to
+           near the next (Firefox's own .tab-context-line). With the
+           silhouette no line (across the tab it cut its top off): the
+           color is in its outline, and a thin band along the very top,
+           above the icon and the title (behind them it looked painted
+           over them). */
+        & .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background {
             border-top-width: 0 !important;
         }
-        /* Flat: a thin faint line inside the tab, just under its top, from
-           near one separator to near the next (Firefox's own
-           .tab-context-line). */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[usercontextid]:not([selected], [multiselected], :hover) > .tab-stack > .tab-background > .tab-context-line {
+        & .tabbrowser-tab[usercontextid]:not([selected], [multiselected], :hover) > .tab-stack > .tab-background > .tab-context-line {
             display: flex !important;
             height: 1px !important;
             /* 18px from the tab's sides: the background has 8px of padding of its own. */
@@ -68,61 +135,39 @@
             background-color: var(--myfox-container-line-color) !important;
             opacity: 0.8 !important;
         }
-        /* With the silhouette, no line: across the tab it cut its top off.
-           The color is in its outline only: under the title and the close
-           button it looked painted over them. */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[usercontextid]:is([selected], [multiselected], :hover) > .tab-stack > .tab-background > .tab-context-line {
+        & .tabbrowser-tab[usercontextid]:is([selected], [multiselected], :hover) > .tab-stack > .tab-background > .tab-context-line {
             display: none !important;
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[usercontextid]:is([selected], [multiselected], :hover) {
-            /* The outline in the container's own color, toned down a little
-               toward the neutral outline's. */
-            --myfox-vintage-outline: color-mix(in srgb, var(--identity-tab-color) 75%, var(--myfox-vintage-outline-base));
-        }
-        /* And a thin band of it along the very top, above the icon and the
-           title, over the light. */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[usercontextid]:is([selected], [multiselected], :hover) > .tab-stack > .tab-background {
-            background-image: linear-gradient(color-mix(in srgb, var(--identity-tab-color) 55%, transparent), transparent 3px), linear-gradient(var(--myfox-vintage-glow), color-mix(in srgb, var(--myfox-vintage-glow) 35%, transparent) 50%, transparent 85%) !important;
-        }
-        /* A thin line between flat tabs; none by the selected or hovered one. */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected], [multiselected], :hover):not(:has(+ .tabbrowser-tab:is([selected], [multiselected], :hover)))::after {
-            content: "" !important;
-            position: absolute !important;
-            inset-inline-end: calc(var(--myfox-vintage-hem) * 0.5) !important;
-            top: 25% !important;
-            height: 50% !important;
-            width: 1px !important;
-            background: color-mix(in srgb, currentColor 30%, transparent) !important;
-            pointer-events: none !important;
+        & .tabbrowser-tab[usercontextid]:is([selected], [multiselected], :hover) > .tab-stack > .tab-background {
+            background-image: linear-gradient(color-mix(in srgb, var(--identity-tab-color) 55%, transparent), transparent 3px), var(--myfox-vintage-light) !important;
         }
 
-        /* The silhouette's look, one for every tab. Lit from the top, a
-           neutral light (the theme's, below), fainter where the title is.
-           And an outline (a faint one in the text's color, a container's in
-           its color, above): the silhouette again
-           under the tab, a pixel bigger, in the outline's color and, only
-           near the bottom, going into the tab's own, so that the line ends
-           where the hem meets the navigation bar. The tab's fill as its
-           background has it (50-tab-ears.css, 20-tabs.css for a
-           container's). */
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([selected], [multiselected], :hover) > .tab-stack > .tab-background {
-            background-image: linear-gradient(var(--myfox-vintage-glow), color-mix(in srgb, var(--myfox-vintage-glow) 35%, transparent) 50%, transparent 85%) !important;
+        /* The silhouette's look: lit from the top, and an outline (a faint
+           one in the text's color; a container's in its color, toned down a
+           little toward the outline base): the silhouette again under the
+           tab, a pixel bigger, in the outline's color and, only near the
+           bottom, going into the tab's own, so that the line ends where the
+           hem meets the navigation bar. The tab's fill as its background
+           has it (50-tab-ears.css, 20-tabs.css for a container's). */
+        & .tabbrowser-tab:is([selected], [multiselected], :hover) > .tab-stack > .tab-background {
+            background-image: var(--myfox-vintage-light) !important;
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([selected], [multiselected], :hover) {
-            /* With no container a faint line in the text's color: a dark one
-               was lost on the dark strip. */
+        & .tabbrowser-tab:is([selected], [multiselected], :hover) {
             --myfox-vintage-outline: color-mix(in srgb, var(--toolbar-text-color) 22%, transparent);
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([selected], [multiselected]) {
+        & .tabbrowser-tab[usercontextid]:is([selected], [multiselected], :hover) {
+            --myfox-vintage-outline: color-mix(in srgb, var(--identity-tab-color) 75%, var(--myfox-vintage-outline-base));
+        }
+        & .tabbrowser-tab:is([selected], [multiselected]) {
             --myfox-vintage-fill: var(--tab-background-color-selected);
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[usercontextid]:is([selected], [multiselected]) {
+        & .tabbrowser-tab[usercontextid]:is([selected], [multiselected]) {
             --myfox-vintage-fill: var(--myfox-window-tint-join);
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:not([selected], [multiselected]):hover {
-            --myfox-vintage-fill: color-mix(in srgb, var(--tab-background-color-selected), var(--toolbar-text-color) var(--myfox-tab-hover-lift));
+        & .tabbrowser-tab:not([selected], [multiselected]):hover {
+            --myfox-vintage-fill: var(--myfox-vintage-fill-hover);
         }
-        & #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab:is([selected], [multiselected], :hover)::before {
+        & .tabbrowser-tab:is([selected], [multiselected], :hover)::before {
             content: "" !important;
             position: absolute !important;
             inset: 0 -1px !important;
@@ -131,15 +176,183 @@
             background: linear-gradient(var(--myfox-vintage-outline) 70%, var(--myfox-vintage-fill)) !important;
             pointer-events: none !important;
         }
+
+        /* A tab group (77-tab-groups.css draws it as a card in its color):
+           its tabs flat or with the silhouette like any, the group's color
+           in a label with its name and a line along the bottom of each of
+           its flat tabs (Firefox's own .tab-group-line), as wide as the
+           tab between its separators. */
+        & tab-group > .tabbrowser-tab {
+            background: none !important;
+            border-radius: 0 !important;
+        }
+        & tab-group .tabbrowser-tab > .tab-stack > .tab-background {
+            margin-top: 1px !important;
+        }
+        & tab-group .tabbrowser-tab:not([selected], [multiselected], :hover) .tab-group-line {
+            display: flex !important;
+            height: 2px !important;
+            margin-inline: calc(var(--myfox-vintage-hem) * 0.5 - 8px + 3px) !important;
+            margin-top: auto !important;
+            background-color: var(--tab-group-line-color) !important;
+            border-radius: 1px !important;
+        }
+        & tab-group .tabbrowser-tab:is([selected], [multiselected], :hover) .tab-group-line {
+            display: none !important;
+        }
+        /* The label: a rounded box in the group's color, in the middle of
+           the strip's height, clear of the first tab's half hem. */
+        & tab-group > .tab-group-label-container {
+            margin-inline: 4px calc(var(--myfox-vintage-hem) * 0.5 + 2px) !important;
+        }
+        & tab-group .tab-group-label-hover-highlight {
+            display: flex !important;
+            align-items: center !important;
+            height: 100% !important;
+        }
+        & tab-group .tab-group-label {
+            height: 22px !important;
+            min-width: 22px !important;
+            padding-inline: 6px !important;
+            border-radius: 5px !important;
+        }
+        & tab-group .tab-group-label-hover-highlight::before,
+        & tab-group > .tab-group-overflow-count-container::after {
+            display: none !important;
+        }
+        /* Collapsed: the tabs Firefox narrows to nothing take no room (their
+           half-hem overlaps pulled the count back over the label); the count
+           a rounded box too, joined to the label's end when no tab of the
+           group is shown, after the shown one otherwise. */
+        & tab-group[collapsed] > :is(.tabbrowser-tab:not([selected]), tab-split-view-wrapper:not([hasactivetab])) {
+            margin-inline: 0 !important;
+        }
+        & tab-group[collapsed] > .tab-group-overflow-count-container {
+            align-self: center !important;
+            height: 22px !important;
+            border-radius: 5px !important;
+        }
+        & tab-group[collapsed]:not([hasactivetab]) > .tab-group-label-container {
+            margin-inline-end: 0 !important;
+        }
+        & tab-group[collapsed]:not([hasactivetab]) .tab-group-label {
+            border-start-end-radius: 0 !important;
+            border-end-end-radius: 0 !important;
+        }
+        & tab-group[collapsed]:not([hasactivetab]) > .tab-group-overflow-count-container {
+            border-start-start-radius: 0 !important;
+            border-end-start-radius: 0 !important;
+            margin-inline-end: calc(var(--myfox-vintage-hem) * 0.5 + 2px) !important;
+        }
+        & tab-group[collapsed][hasactivetab] > .tab-group-overflow-count-container::before {
+            display: none !important;
+        }
     }
-    /* The light from the top, and the base a container's outline is toned
-       down toward. */
-    :root[theme-effective-id^="myfox-dark"] {
-        --myfox-vintage-glow: rgba(255, 255, 255, 0.1);
-        --myfox-vintage-outline-base: rgb(0, 0, 0);
-    }
-    :root[theme-effective-id^="myfox-light"] {
-        --myfox-vintage-glow: rgba(255, 255, 255, 0.8);
-        --myfox-vintage-outline-base: rgba(0, 0, 0, 0.5);
+
+    /* A split view's pair (75-split-view.css draws its halves on their
+       content, with ears): as wide as two tabs (Firefox gives it one tab's
+       width: its halves were too narrow for their titles), one silhouette
+       for the two with the divider between them, or in the background two
+       flat tabs. #main-window outweighs that sheet. */
+    :root#main-window[theme-effective-id^="myfox-"] #navigator-toolbox #TabsToolbar #tabbrowser-tabs:not([orient="vertical"]) {
+        & tab-split-view-wrapper {
+            position: relative !important;
+            margin-inline: calc(var(--myfox-vintage-hem) * -0.5) !important;
+            flex: 200 200 0% !important;
+            min-width: calc(2 * var(--tab-min-width-pref, 76px)) !important;
+            max-width: calc(2 * var(--tab-max-width)) !important;
+        }
+        & tab-split-view-wrapper > .tabbrowser-tab {
+            margin-inline: 0 !important;
+        }
+        & tab-split-view-wrapper > .tabbrowser-tab .tab-content {
+            background: none !important;
+            box-shadow: none !important;
+            margin-block-start: 0 !important;
+            border-radius: 0 !important;
+        }
+        & tab-split-view-wrapper > .tabbrowser-tab:first-child > .tab-stack > .tab-content {
+            padding-inline: calc(var(--myfox-vintage-hem) * 0.5 + 8px) 8px !important;
+        }
+        & tab-split-view-wrapper > .tabbrowser-tab:last-child > .tab-stack > .tab-content {
+            padding-inline: 8px calc(var(--myfox-vintage-hem) * 0.5 + 8px) !important;
+        }
+        /* No ears on the halves, no separators by a pair with the
+           silhouette; the divider at the seam, the separator's look,
+           always. */
+        & tab-split-view-wrapper > .tabbrowser-tab .tab-content::before,
+        & tab-split-view-wrapper > .tabbrowser-tab .tab-content::after,
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab:last-child::after,
+        & tab-split-view-wrapper:has(+ .tabbrowser-tab:is([selected], [multiselected], :hover)) > .tabbrowser-tab:last-child::after,
+        & .tabbrowser-tab:has(+ tab-split-view-wrapper:is([hasactivetab], :hover))::after {
+            display: none !important;
+        }
+        & tab-split-view-wrapper > .tabbrowser-tab:first-child::after {
+            content: "" !important;
+            display: block !important;
+            position: absolute !important;
+            inset-inline-end: 0 !important;
+            top: 25% !important;
+            height: 50% !important;
+            width: 1px !important;
+            background: var(--myfox-vintage-separator) !important;
+            pointer-events: none !important;
+        }
+        /* In the background: two flat tabs. */
+        & tab-split-view-wrapper:not([hasactivetab], :hover) > .tabbrowser-tab > .tab-stack > .tab-background {
+            mask: none !important;
+            background: none !important;
+            box-shadow: none !important;
+        }
+        & tab-split-view-wrapper:not([hasactivetab], :hover) > .tabbrowser-tab::before {
+            display: none !important;
+        }
+        /* Selected or under the pointer: one silhouette, each half drawing
+           its part of it (one side and the middle) as a single tab draws the
+           whole: its fill and light, its outline under it, in its own
+           container's color (the halves may be in different ones) or the
+           faint plain one. The half that isn't selected a shade darker. */
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab {
+            position: relative !important;
+            z-index: 0 !important;
+            --myfox-vintage-outline: color-mix(in srgb, var(--toolbar-text-color) 22%, transparent);
+            --myfox-vintage-fill: var(--tab-background-color-selected);
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab[usercontextid] {
+            --myfox-vintage-outline: color-mix(in srgb, var(--identity-tab-color) 75%, var(--myfox-vintage-outline-base));
+        }
+        & tab-split-view-wrapper[hasactivetab] > .tabbrowser-tab:not([selected]) {
+            --myfox-vintage-fill: color-mix(in srgb, var(--tab-background-color-selected), var(--myfox-strip-color) 45%);
+        }
+        & tab-split-view-wrapper:not([hasactivetab]):hover > .tabbrowser-tab {
+            --myfox-vintage-fill: var(--myfox-vintage-fill-hover);
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab:first-child {
+            --myfox-vintage-half: var(--myfox-vintage-shape-start);
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab:last-child {
+            --myfox-vintage-half: var(--myfox-vintage-shape-end);
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab > .tab-stack > .tab-background {
+            mask: var(--myfox-vintage-half) !important;
+            background-color: var(--myfox-vintage-fill) !important;
+            box-shadow: none !important;
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab::before {
+            content: "" !important;
+            display: block !important;
+            position: absolute !important;
+            inset-block: 0 !important;
+            z-index: -1 !important;
+            mask: var(--myfox-vintage-half) !important;
+            background: linear-gradient(var(--myfox-vintage-outline) 70%, var(--myfox-vintage-fill)) !important;
+            pointer-events: none !important;
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab:first-child::before {
+            inset-inline: -1px 0 !important;
+        }
+        & tab-split-view-wrapper:is([hasactivetab], :hover) > .tabbrowser-tab:last-child::before {
+            inset-inline: 0 -1px !important;
+        }
     }
 }
