@@ -378,8 +378,10 @@ function launchMyfox(run, args) {
 // A switch for a MyFox pref (a moz-toggle in Settings), kept in step with
 // about:config: the vintage tabs
 // (myfox.tabs.vintage, 52-vintage-tabs.css), the vertical tabs apart from
-// the sidebar (myfox.sidebar.tabsApart, ../51-tabs-apart.js).
-function initPrefToggle(id, pref, labelKey) {
+// the sidebar (myfox.sidebar.tabsApart, ../51-tabs-apart.js). `needs`:
+// [pref, value], another setting this one only works with; otherwise it is
+// greyed (the vintage tabs are horizontal ones: not with vertical tabs).
+function initPrefToggle(id, pref, labelKey, needs) {
   let toggle = document.getElementById(id);
   toggle.ariaLabel = t(labelKey);
   let sync = () => { toggle.pressed = Services.prefs.getBoolPref(pref, false); };
@@ -395,6 +397,13 @@ function initPrefToggle(id, pref, labelKey) {
   });
   Services.prefs.addObserver(pref, sync);
   window.addEventListener("unload", () => Services.prefs.removeObserver(pref, sync));
+  if (!needs) return;
+  let [needPref, needValue] = needs;
+  // The attribute, not the property (initCommandSetting).
+  let check = () => toggle.toggleAttribute("disabled", Services.prefs.getBoolPref(needPref, false) !== needValue);
+  check();
+  Services.prefs.addObserver(needPref, check);
+  window.addEventListener("unload", () => Services.prefs.removeObserver(needPref, check));
 }
 
 async function initCommandSetting(myfox) {
@@ -1396,7 +1405,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("hashchange", showSection);
   document.getElementById("restart-button").addEventListener("click", onUser(() => restartFirefox()));
   initAppearance();
-  initPrefToggle("vintage-toggle", "myfox.tabs.vintage", "aboutpage.vintageTabs.label");
+  initPrefToggle("vintage-toggle", "myfox.tabs.vintage", "aboutpage.vintageTabs.label", ["sidebar.verticalTabs", false]);
   initPrefToggle("tabs-apart-toggle", "myfox.sidebar.tabsApart", "aboutpage.tabsApart.label");
   blmReady = initBookmarklets();
   let myfox = await loadMyfox();
