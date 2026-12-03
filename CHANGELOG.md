@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- "Reopen in Container" in a tab's context menu: the tab opens again in the chosen container in its own place and the old one closes, where "Open in New Container Tab" leaves a duplicate
 - about:myfox: the setting for container tabs in vertical tabs as a gradient is gone; a container tab has the line along its side, as it did with the setting off
 - A tab group whose tabs are all hidden by an add-on (Sidebery hides the tabs of its other panels) is no longer left on the tab strip as a lone label
 
