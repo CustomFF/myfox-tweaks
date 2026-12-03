@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Vintage tabs, a new setting in about:myfox (off by default): horizontal tabs in the style of Firefox 29–56, the selected one with curved edges spreading into the navigation bar, the others flat with a thin line between them; tab groups, containers and split view drawn to match
 - "Reopen in Container" in a tab's context menu: the tab opens again in the chosen container in its own place and the old one closes, where "Open in New Container Tab" leaves a duplicate
 - about:myfox: the setting for container tabs in vertical tabs as a gradient is gone; a container tab has the line along its side, as it did with the setting off
 - A tab group whose tabs are all hidden by an add-on (Sidebery hides the tabs of its other panels) is no longer left on the tab strip as a lone label
