@@ -199,12 +199,14 @@
         }
 
         /* A tab group (77-tab-groups.css draws it as a card in its color).
-           Its label a tab's silhouette in the group's color (a mix of it
-           and the strip's), the name on it. With no tab of it selected its
-           tabs as any in the background, a line in that color along their
-           bottom. With the selected tab in it, or collapsed: one big tab
-           in that color from the label to a rim past the last of its shown
-           tabs (past the count when collapsed), its tabs in it. A tab in
+           Its color a mix of its own and the strip's. With no tab of it
+           selected (collapsed or not) no tab's silhouette, which is the
+           selected tab's: its name on a rounded box in that color (the
+           count on it too when collapsed), its tabs as any in the
+           background, a line in that color along their bottom. With the
+           selected tab in it: one big tab in that color from the label, a
+           silhouette's start with the name on it, to a rim past the last of
+           its shown tabs (past the count when collapsed), its tabs in it. A tab in
            the background there a piece of the strip, a rim lower than the
            group's top, curved where the group's color is beside it (at the
            group's ends, by a tab with the silhouette), its icon and title
@@ -230,22 +232,47 @@
             overflow: visible !important;
         }
 
-        /* The label's silhouette; in a big group only its start. */
+        /* The label's box (its ::before), a collapsed group's going on
+           over the count (the count's ::after: 77-tab-groups.css writes the
+           number in its ::before); in a big group the silhouette's start. */
         & tab-group > .tab-group-label-container {
             padding-inline: calc(var(--myfox-vintage-hem) * 0.5) !important;
         }
-        & tab-group > .tab-group-label-container::before {
+        & tab-group > .tab-group-label-container::before,
+        & tab-group[collapsed]:not(:has(.tabbrowser-tab[selected])) > .tab-group-overflow-count-container::after {
             content: "" !important;
+            display: block !important;
             position: absolute !important;
-            inset-block: var(--myfox-vintage-group-top) 0 !important;
-            inset-inline: calc(var(--myfox-vintage-hem) * -0.5) !important;
+            inset-block: calc(50% - 10px + var(--myfox-vintage-group-top) / 2) auto !important;
+            inset-inline: 4px !important;
+            width: auto !important;
+            height: 20px !important;
             z-index: -1 !important;
+            border-radius: 6px !important;
             background: var(--myfox-vintage-group-fill) !important;
-            mask: var(--myfox-vintage-shape) !important;
+            mask: none !important;
             pointer-events: none !important;
         }
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > .tab-group-label-container::before {
-            inset-inline-end: 0 !important;
+        & tab-group[collapsed]:not(:has(.tabbrowser-tab[selected])) {
+            & > .tab-group-label-container::before {
+                inset-inline-end: 0 !important;
+                border-start-end-radius: 0 !important;
+                border-end-end-radius: 0 !important;
+            }
+            & > .tab-group-overflow-count-container {
+                background: none !important;
+            }
+            & > .tab-group-overflow-count-container::after {
+                inset-inline-start: 0 !important;
+                border-start-start-radius: 0 !important;
+                border-end-start-radius: 0 !important;
+            }
+        }
+        & tab-group:has(.tabbrowser-tab[selected]) > .tab-group-label-container::before {
+            inset-block: var(--myfox-vintage-group-top) 0 !important;
+            inset-inline: calc(var(--myfox-vintage-hem) * -0.5) 0 !important;
+            height: auto !important;
+            border-radius: 0 !important;
             mask: var(--myfox-vintage-shape-start) !important;
         }
         & tab-group .tab-group-label-hover-highlight {
@@ -273,15 +300,15 @@
            the last short of the end's curve; the end on the count's
            ::after (77-tab-groups.css writes a collapsed group's number in
            its ::before), a rim past it. */
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > :is(.tabbrowser-tab, tab-split-view-wrapper, .tab-group-overflow-count-container) {
+        & tab-group:has(.tabbrowser-tab[selected]) > :is(.tabbrowser-tab, tab-split-view-wrapper, .tab-group-overflow-count-container) {
             background: linear-gradient(var(--myfox-vintage-group-fill) 0 0) left bottom / 100% calc(100% - var(--myfox-vintage-group-top)) no-repeat !important;
             border-radius: 0 !important;
         }
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > :is(.tabbrowser-tab, tab-split-view-wrapper):has(+ .tab-group-overflow-count-container):not(#_),
-        & tab-group[collapsed] > .tab-group-overflow-count-container:not(#_) {
+        & tab-group:has(.tabbrowser-tab[selected]) > :is(.tabbrowser-tab, tab-split-view-wrapper):has(+ .tab-group-overflow-count-container):not(#_),
+        & tab-group[collapsed]:has(.tabbrowser-tab[selected]) > .tab-group-overflow-count-container:not(#_) {
             background-size: calc(100% + var(--myfox-vintage-group-rim) - var(--myfox-vintage-hem) * 0.5 + 1px) calc(100% - var(--myfox-vintage-group-top)) !important;
         }
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > .tab-group-overflow-count-container::after {
+        & tab-group:has(.tabbrowser-tab[selected]) > .tab-group-overflow-count-container::after {
             content: "" !important;
             display: block !important;
             position: absolute !important;
@@ -301,7 +328,7 @@
         /* A tab in the background in the big group. Its sides straight, or
            curved (--myfox-vintage-start/-end, and the container's line
            clear of the curve) where the group's color is beside it. */
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]) {
+        & tab-group:has(.tabbrowser-tab[selected]) .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]) {
             & > .tab-stack > .tab-background {
                 --myfox-vintage-start: linear-gradient(#000 0 0) left / var(--myfox-vintage-hem) 100% no-repeat;
                 --myfox-vintage-end: linear-gradient(#000 0 0) right / var(--myfox-vintage-hem) 100% no-repeat;
@@ -318,17 +345,17 @@
         }
         /* (the start: after the label, or after a tab or pair with the
            silhouette; Firefox puts a slot after the label) */
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > :is(.tab-group-label-container, slot, .tabbrowser-tab:is([selected], [multiselected], :hover, [dragover-groupTarget]), tab-split-view-wrapper:is([hasactivetab], :hover)) + .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]) > .tab-stack > .tab-background {
+        & tab-group:has(.tabbrowser-tab[selected]) > :is(.tab-group-label-container, slot, .tabbrowser-tab:is([selected], [multiselected], :hover, [dragover-groupTarget]), tab-split-view-wrapper:is([hasactivetab], :hover)) + .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]) > .tab-stack > .tab-background {
             --myfox-vintage-start: var(--myfox-vintage-side-start) left / var(--myfox-vintage-hem) 100% no-repeat;
             --myfox-vintage-line-start: calc(var(--myfox-vintage-hem) * 0.5 + 9px);
             margin-inline-start: calc(var(--myfox-vintage-group-rim) - var(--myfox-vintage-hem) * 0.5) !important;
         }
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]):has(+ :is(.tabbrowser-tab:is([selected], [multiselected], :hover, [dragover-groupTarget]), tab-split-view-wrapper:is([hasactivetab], :hover))) > .tab-stack > .tab-background {
+        & tab-group:has(.tabbrowser-tab[selected]) > .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]):has(+ :is(.tabbrowser-tab:is([selected], [multiselected], :hover, [dragover-groupTarget]), tab-split-view-wrapper:is([hasactivetab], :hover))) > .tab-stack > .tab-background {
             --myfox-vintage-end: var(--myfox-vintage-side-end) right / var(--myfox-vintage-hem) 100% no-repeat;
             --myfox-vintage-line-end: calc(var(--myfox-vintage-hem) * 0.5 + 9px);
             margin-inline-end: calc(var(--myfox-vintage-group-rim) - var(--myfox-vintage-hem) * 0.5) !important;
         }
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) > .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]):has(+ .tab-group-overflow-count-container) {
+        & tab-group:has(.tabbrowser-tab[selected]) > .tabbrowser-tab:not([selected], [multiselected], :hover, [dragover-groupTarget]):has(+ .tab-group-overflow-count-container) {
             &::after {
                 display: none !important;
             }
@@ -339,7 +366,7 @@
             }
         }
         /* A tab with the silhouette: the strip behind its outline. */
-        & tab-group:is(:has(.tabbrowser-tab[selected]), [collapsed]) .tabbrowser-tab:is([selected], [multiselected], :hover, [dragover-groupTarget])::before {
+        & tab-group:has(.tabbrowser-tab[selected]) .tabbrowser-tab:is([selected], [multiselected], :hover, [dragover-groupTarget])::before {
             background: linear-gradient(var(--myfox-vintage-outline) 70%, var(--myfox-vintage-fill)), var(--myfox-strip-color) !important;
         }
     }
