@@ -379,8 +379,8 @@ function launchMyfox(run, args) {
 // about:config: the vintage tabs
 // (myfox.tabs.vintage, 52-vintage-tabs.css), the vertical tabs apart from
 // the sidebar (myfox.sidebar.tabsApart, ../51-tabs-apart.js). `needs`:
-// [pref, value], another setting this one only works with; otherwise it is
-// greyed (the vintage tabs are horizontal ones: not with vertical tabs).
+// [pref, value, noteKey], another setting this one only works with;
+// otherwise it is greyed, the note over its box.
 function initPrefToggle(id, pref, labelKey, needs) {
   let toggle = document.getElementById(id);
   toggle.ariaLabel = t(labelKey);
@@ -398,9 +398,15 @@ function initPrefToggle(id, pref, labelKey, needs) {
   Services.prefs.addObserver(pref, sync);
   window.addEventListener("unload", () => Services.prefs.removeObserver(pref, sync));
   if (!needs) return;
-  let [needPref, needValue] = needs;
-  // The attribute, not the property (initCommandSetting).
-  let check = () => toggle.toggleAttribute("disabled", Services.prefs.getBoolPref(needPref, false) !== needValue);
+  let [needPref, needValue, noteKey] = needs;
+  let box = toggle.closest(".box");
+  box.dataset.note = t(noteKey);
+  let check = () => {
+    let off = Services.prefs.getBoolPref(needPref, false) !== needValue;
+    // The attribute, not the property (initCommandSetting).
+    toggle.toggleAttribute("disabled", off);
+    box.classList.toggle("unavailable", off);
+  };
   check();
   Services.prefs.addObserver(needPref, check);
   window.addEventListener("unload", () => Services.prefs.removeObserver(needPref, check));
@@ -1405,7 +1411,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("hashchange", showSection);
   document.getElementById("restart-button").addEventListener("click", onUser(() => restartFirefox()));
   initAppearance();
-  initPrefToggle("vintage-toggle", "myfox.tabs.vintage", "aboutpage.vintageTabs.label", ["sidebar.verticalTabs", false]);
+  initPrefToggle("vintage-toggle", "myfox.tabs.vintage", "aboutpage.vintageTabs.label", ["sidebar.verticalTabs", false, "aboutpage.vintageTabs.onlyHorizontal"]);
   initPrefToggle("tabs-apart-toggle", "myfox.sidebar.tabsApart", "aboutpage.tabsApart.label");
   blmReady = initBookmarklets();
   let myfox = await loadMyfox();
