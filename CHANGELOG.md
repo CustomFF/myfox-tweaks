@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A tab group whose tabs are all hidden by an add-on (Sidebery hides the tabs of its other panels) is no longer left on the tab strip as a lone label
+
 ## 162.1 – 2026-12-01
 
 - Vertical tabs apart from the sidebar, an experimental setting in about:myfox (off by default): the tabs stay on one side of the window, the sidebar and its buttons open on the other

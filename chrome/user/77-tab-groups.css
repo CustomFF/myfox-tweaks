@@ -1,6 +1,13 @@
 /* Tab groups: a shelf in the group's color under its tabs, the group's name
    on a label at its start. User sheet, imported by ../userChrome.css. */
 
+/* A group whose tabs are all hidden (an add-on, like Sidebery for its other
+   panels, hides them) not shown at all: no label or count left alone (#_:
+   over the rules that show them). */
+:root[theme-effective-id^="myfox-"] #navigator-toolbox tab-group:not(:has(.tabbrowser-tab:not([hidden]))) > :is(.tab-group-label-container, .tab-group-overflow-count-container):not(#_):not(#_) {
+    display: none !important;
+}
+
 /* Tab strip: the group is a card in its color, rounded like a tab, with an
    ear at each end: at its start the label with its name, the full height of
    the strip (a square with no name), then its tabs in it, a little lower
