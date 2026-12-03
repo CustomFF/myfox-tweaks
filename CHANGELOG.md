@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- about:myfox: the setting for container tabs in vertical tabs as a gradient is gone; a container tab has the line along its side, as it did with the setting off
 - A tab group whose tabs are all hidden by an add-on (Sidebery hides the tabs of its other panels) is no longer left on the tab strip as a lone label
 
 ## 162.1 – 2026-12-01

@@ -171,8 +171,6 @@
     "aboutpage.appearance.desc": "Тема браузера и оформление сайтов",
     "aboutpage.appearance.light": "Светлое",
     "aboutpage.appearance.dark": "Тёмное",
-    "aboutpage.containerGradient.label": "Контейнеры в вертикальных вкладках – градиентом",
-    "aboutpage.containerGradient.desc": "Цвет контейнера заливает вкладку от края и сходит на нет. Если выключить – полоса сбоку, как сверху у горизонтальных вкладок",
     "aboutpage.vintageTabs.label": "Винтажные вкладки",
     "aboutpage.vintageTabs.desc": "Горизонтальные вкладки формы Firefox 29–56: у выбранной изогнутые бока, расходящиеся книзу, остальные плоские, с тонкой чертой между ними. Цвета остаются от темы.",
     "aboutpage.tabsApart.label": "Вертикальные вкладки отдельно от боковой панели (эксперимент)",
