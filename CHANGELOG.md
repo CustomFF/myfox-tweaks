@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 162.2 – 2026-12-03
 
 - Vintage tabs, a new setting in about:myfox (off by default): horizontal tabs in the style of Firefox 29–56, the selected one with curved edges spreading into the navigation bar, the others flat with a thin line between them; tab groups, containers and split view drawn to match
 - "Reopen in Container" in a tab's context menu: the tab opens again in the chosen container in its own place and the old one closes, where "Open in New Container Tab" leaves a duplicate
