@@ -72,6 +72,15 @@ MENU = "#toolbar-context-menu"
 MENU_BOX = MENU + " >>> [part~='content']"
 OPEN_MENU = "d.querySelector('%s').openPopup(d.getElementById('nav-bar'), 'after_start');" % MENU
 GROUP = "tab-group"
+VINTAGE = {"myfox.tabs.vintage": True}
+# A tab's silhouette in the vintage tabs reaches half a hem past its box on
+# both sides, over its neighbors' edges (52-vintage-tabs.css); the tabs
+# themselves keep the layout Firefox gives them.
+def silhouette(tab):
+    return [
+        ["edge", tab + " > .tab-stack > .tab-background", "left", "<", tab, "left"],
+        ["edge", tab + " > .tab-stack > .tab-background", "right", ">", tab, "right"],
+    ]
 
 SCENARIOS = [
     {
@@ -322,6 +331,91 @@ SCENARIOS = [
                 "expect": [
                     ["above", GROUP + " .tab-group-label-container", GROUP + " > .tabbrowser-tab"],
                     ["edge", GROUP + " > .tabbrowser-tab", "left", ">", GROUP + " .tab-group-label", "left"],
+                ],
+            },
+        ],
+    },
+    {
+        "name": "vintage tabs: the silhouette, containers, a tab under the pointer, groups, split view; not with vertical tabs",
+        "steps": [
+            {
+                "prefs": VINTAGE,
+                "js": (
+                    "w.gBrowser.addTrustedTab('about:blank', { userContextId: 1 });"
+                    "let t = w.gBrowser.addTrustedTab('about:blank', { userContextId: 2 });"
+                    "w.gBrowser.addTrustedTab('about:blank');"
+                    "w.gBrowser.selectedTab = t;"
+                ),
+                "hover": [TABS + " .tabbrowser-tab[usercontextid]:not([selected])"],
+                "expect": [
+                    ["attr", TABS, "orient", "horizontal"],
+                    ["sameRow", SELECTED, OTHER],
+                ] + silhouette(SELECTED) + silhouette(TABS + " .tabbrowser-tab[usercontextid]:not([selected])"),
+            },
+            {
+                # a group with the selected tab in it: one big tab, its label
+                # the silhouette's start
+                "js": (
+                    "let t1 = w.gBrowser.addTrustedTab('about:blank');"
+                    "let t2 = w.gBrowser.addTrustedTab('about:blank', { userContextId: 1 });"
+                    "let t3 = w.gBrowser.addTrustedTab('about:blank');"
+                    "w.gBrowser.addTabGroup([t1, t2, t3], { label: 'Work' });"
+                    "w.gBrowser.selectedTab = t2;"
+                ),
+                "expect": [
+                    ["visible", GROUP + " .tab-group-label"],
+                    ["leftOf", GROUP + " .tab-group-label-container", GROUP + " > .tabbrowser-tab"],
+                    ["sameRow", GROUP + " .tab-group-label-container", GROUP + " > .tabbrowser-tab"],
+                ] + silhouette(GROUP + " > .tabbrowser-tab[selected]"),
+            },
+            {
+                # no tab of it selected: the label a flag on the line under its tabs
+                "js": "w.gBrowser.selectedTab = w.gBrowser.tabs[0];",
+                "expect": [
+                    ["visible", GROUP + " .tab-group-label"],
+                    ["leftOf", GROUP + " .tab-group-label-container", GROUP + " > .tabbrowser-tab"],
+                ],
+            },
+            {
+                "js": "d.querySelector('tab-group').collapsed = true;",
+                "expect": [
+                    ["attr", GROUP, "collapsed", True],
+                    ["hidden", GROUP + " > .tabbrowser-tab"],
+                    ["visible", GROUP + " .tab-group-label"],
+                ],
+            },
+            {
+                # collapsed with its selected tab shown
+                "js": "let g = d.querySelector('tab-group'); w.gBrowser.selectedTab = g.tabs[1];",
+                "expect": [
+                    ["attr", GROUP, "hasactivetab", True],
+                    ["leftOf", GROUP + " .tab-group-label-container", GROUP + " > .tabbrowser-tab[selected]"],
+                ] + silhouette(GROUP + " > .tabbrowser-tab[selected]"),
+            },
+            {
+                # a split view's pair: one silhouette drawn by its halves
+                "js": (
+                    "d.querySelector('tab-group').collapsed = false;"
+                    "let t1 = w.gBrowser.addTrustedTab('about:blank', { userContextId: 1 });"
+                    "let t2 = w.gBrowser.addTrustedTab('about:blank', { userContextId: 2 });"
+                    "w.gBrowser.addTabSplitView([t1, t2]);"
+                    "w.gBrowser.selectedTab = t2;"
+                ),
+                "expect": [
+                    ["attr", SPLIT, "hasactivetab", True],
+                    ["sameRow", SPLIT + " > .tabbrowser-tab:first-child", SPLIT + " > .tabbrowser-tab:last-child"],
+                    ["leftOf", SPLIT + " > .tabbrowser-tab:first-child", SPLIT + " > .tabbrowser-tab:last-child"],
+                    ["edge", SPLIT + " > .tabbrowser-tab:first-child > .tab-stack > .tab-background", "left", "<", SPLIT, "left"],
+                    ["edge", SPLIT + " > .tabbrowser-tab:last-child > .tab-stack > .tab-background", "right", ">", SPLIT, "right"],
+                ],
+            },
+            {
+                # the setting is for horizontal tabs: vertical ones as without it
+                "prefs": dict(VERTICAL, **{"sidebar.position_start": True}),
+                "js": EXPAND_LAUNCHER + "w.gBrowser.selectedTab = w.gBrowser.tabs[0];",
+                "expect": [
+                    ["attr", TABS, "orient", "vertical"],
+                    ["within", SELECTED + " > .tab-stack > .tab-background", LAUNCHER],
                 ],
             },
         ],
