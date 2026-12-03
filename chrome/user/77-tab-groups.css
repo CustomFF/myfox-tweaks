@@ -187,10 +187,13 @@
    all; Firefox's own count (for the tab it keeps showing) is one less. With
    one of its tabs selected, Firefox shows that tab and the number of the
    others after it: a block of the label's look. The number is a badge in
-   the label's colors swapped, set off from the name. */
+   the label's colors swapped, set off from the name. The counter starts
+   at the label, before the group's tabs (on the group itself, which has no
+   box, it didn't: it went on through all the groups). */
 :root[theme-effective-id^="myfox-"] #navigator-toolbox #tabbrowser-tabs[orient="horizontal"] tab-group {
-    counter-reset: myfox-group-tabs;
-
+    & > .tab-group-label-container {
+        counter-reset: myfox-group-tabs;
+    }
     & .tabbrowser-tab {
         counter-increment: myfox-group-tabs;
     }
