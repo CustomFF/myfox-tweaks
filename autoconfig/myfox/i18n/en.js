@@ -57,6 +57,7 @@
 
     "aboutpage.title": "MyFox tweaks",
     "aboutpage.menu": "About MyFox tweaks",
+    "tabmenu.reopenInContainer": "Reopen in Container",
     "prefs.myfoxSettings": "MyFox settings",
     "aboutpage.nav.about": "About",
     "aboutpage.nav.changelog": "Changelog",
@@ -175,7 +176,7 @@
     "aboutpage.appearance.light": "Light",
     "aboutpage.appearance.dark": "Dark",
     "aboutpage.vintageTabs.label": "Vintage tabs",
-    "aboutpage.vintageTabs.desc": "Horizontal tabs in the style of Firefox 29–56: the selected one with curved edges that spread at the bottom, the other tabs flat, a thin line between them. The colors stay the theme's. Only with horizontal tabs.",
+    "aboutpage.vintageTabs.desc": "Horizontal tabs in the style of Firefox 29–56: the selected one with curved edges that spread at the bottom, the other tabs flat, a thin line between them. The colors stay the theme's.",
     "aboutpage.tabsApart.label": "Vertical tabs apart from the sidebar (experimental)",
     "aboutpage.tabsApart.desc": "The tabs stay on one side of the window, the sidebar with its buttons opens on the other, where Firefox's “Move sidebar to the right/left” puts it. Experimental: it rearranges Firefox's own layout and may break with a Firefox update",
     "aboutpage.command.label": "Shell integration",
