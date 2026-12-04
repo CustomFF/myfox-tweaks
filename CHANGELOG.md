@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 162.3 – 2026-12-04
 
 - Bookmarklets dragged from the gallery get the new code when the bookmarklets are updated (by MyFox or the button in about:myfox), with their API token kept; one edited by hand is left as it is
 
