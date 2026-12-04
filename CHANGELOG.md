@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Bookmarklets dragged from the gallery get the new code when the bookmarklets are updated (by MyFox or the button in about:myfox), with their API token kept; one edited by hand is left as it is
+
 ## 162.2 – 2026-12-03
 
 - Vintage tabs, a new setting in about:myfox (off by default): horizontal tabs in the style of Firefox 29–56, the selected one with curved edges spreading into the navigation bar, the others flat with a thin line between them; tab groups, containers and split view drawn to match
